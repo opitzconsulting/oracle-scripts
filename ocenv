@@ -2111,7 +2111,8 @@ BEGIN
 
   IF v_maj_ver >= 12
   THEN
-    EXECUTE IMMEDIATE 'SELECT cdb FROM sys.v\$database' INTO v_cdb;  ELSE
+    EXECUTE IMMEDIATE 'SELECT cdb FROM sys.v\$database' INTO v_cdb;
+  ELSE
     v_cdb := 'NO';
   END IF;
 
