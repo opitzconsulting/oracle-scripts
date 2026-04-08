@@ -2684,7 +2684,7 @@ list_listener() {
     printf "%-5s  %-10s   %-16s %-25s             %s\n"  "lsnr" "${LV_ORA_LSNR_USER}" "${LV_ORA_LSNR_NAME}" "${LV_COMMENT}" "${LV_ORA_LSNR_HOME}"
   done <<< "$(
       # shellcheck disable=SC2009
-      ps -eo user,args | grep -E "tnslsnr[ ]+"
+      ps -eo user,args | grep -E "tnslsnr[ ]+" | sort
     )"
 
   ## Read lines from /etc/oratab that contain the startup-flag "L"
