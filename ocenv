@@ -227,7 +227,7 @@ db     oracle       ORCL             (up)            /u01/app/oracle/product/19.
 lsnr                LISTENER                         /u01/app/oracle/product/19.3.0/dbhome_1
 ===========================================================================
 
-The names in the third column (names of ORACLE_HOME, instances and listeners)
+The names in the third column (names of ORACLE_HOMEs, instances and listeners)
 can be executed as commands. Alias definitions with these names will be
 dynamically generated to allow setting the environment for these targets.
 
