@@ -2493,7 +2493,7 @@ list_sids() {
   if [[ -n "${GV_GRID_HOME}" ]]
   then
     typeset LV_DB_RESOURCE_LIST
-    LV_DB_RESOURCE_LIST=$("${GV_GRID_HOME}/bin/crsctl" stat res -p -w "((TYPE = ora.database.type)) -n $(hostname | cut -d. -f1)" | awk -F= '
+    LV_DB_RESOURCE_LIST=$("${GV_GRID_HOME}/bin/crsctl" stat res -p -w 'TYPE = ora.database.type' -attr "NAME,ACL,DB_UNIQUE_NAME,ORACLE_HOME,USR_ORA_ENV,GEN_USR_ORA_INST_NAME@SERVERNAME($(hostname | cut -d. -f1))" | awk -F= '
       BEGIN{
         v_prefix="";
       }
