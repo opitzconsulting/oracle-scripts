@@ -154,6 +154,8 @@ if [[ -d "${GV_SCRIPT_DIR}" ]]
   if [[ -d ${GV_BIN_DIR} ]]; then export PATH="${GV_BIN_DIR}:${PATH}"; fi
 fi
 
+GV_DB_BACKUP_CONFIG_DIR="${GV_SCRIPT_DIR}/backupconfig/"
+
 # On AIX, this allows the installation of GNU-Tools (and rlwrap) via
 # the IBM Open Source Toolbox
 if [[ -d "/opt/freeware/bin/" ]]; then export PATH="/opt/freeware/bin/:${PATH}"; fi
@@ -859,6 +861,8 @@ myoraenv() {
     GV_DB_UNIQUE_NAME="${LV_DB_UNIQUE_NAME}"
     GV_DB_UNIQUE_NAME_LC="$(echo "${GV_DB_UNIQUE_NAME}" | to_lower)"
   fi
+  ## Check if DBAASCLI exists, if so start background job to gather configuration
+  gather_dbaascli_backup_config "${GV_DB_NAME}" "${ORACLE_SID}"
 }
 get_cs_db_unique_name_from_gi() {
   if [[ -z "${1}" ]]
@@ -913,12 +917,23 @@ dg() {
 }
 unalias rmanc 2>/dev/null
 rmanc() {
+  local LV_DB_BACKUP_CONFIG_FILE="${GV_DB_BACKUP_CONFIG_DIR}/${ORACLE_SID}.conf"
+  local LV_CATALOG_CONSTR=nocatalog
   if [[ -n "${TWO_TASK}" ]]
   then
     local LV_TWO_TASK="${TWO_TASK}"
     unset TWO_TASK
   fi
-  ${GV_RLWRAP} "${ORACLE_HOME}/bin/rman" target / "$@"
+  if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]]
+  then
+    if grep -qi "^backupDestination=dbrs$" "${LV_DB_BACKUP_CONFIG_FILE}"
+    then
+      export TNS_ADMIN="/var/opt/oracle/dbaas_acfs/${GV_DB_NAME}/TEMP_TNS"
+      LV_CATALOG_CONSTR="catalog /@DBRS"
+    fi
+  fi
+  # shellcheck disable=SC2086 ## Variable LV_CATALOG_CONSTR contains 2 parts that must not be quoted
+  ${GV_RLWRAP} "${ORACLE_HOME}/bin/rman" target / ${LV_CATALOG_CONSTR} "$@"
   if [[ -n "${LV_TWO_TASK}" ]]
   then
     export TWO_TASK="${LV_TWO_TASK}"
@@ -2440,6 +2455,46 @@ mystat() {
     istat "${LV_TARGET}" | awk '/Owner/{split($2, v_a, "[()]"); print v_a[2]; }'
   else
     stat -c "%U" "${LV_TARGET}"
+  fi
+}
+gather_dbaascli_backup_config() {
+  local LV_TARGET_DB_NAME="${1}" LV_TARGET_SID="${2}"
+  local LV_DB_BACKUP_CONFIG_FILE="${GV_DB_BACKUP_CONFIG_DIR}/${LV_TARGET_SID}.conf"
+
+  read_backup_config() {
+    local LV_TARGET_DB_NAME="${1}" LV_DB_BACKUP_CONFIG_FILE="${2}"
+    local LV_OUTPUT
+    ## DBAASCLI will not write this file if it already exists.
+    if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]]
+    then
+      rm -f "${LV_DB_BACKUP_CONFIG_FILE}"
+    fi
+    ## Try to read the backup config from DBAASCLI. If this doesn't work, then
+    ## write the error output into the file (doesn't hurt and allows debugging)
+    if ! LV_OUTPUT="$(/bin/dbaascli database backup --dbname "${LV_TARGET_DB_NAME}" --getConfig --configFile "${LV_DB_BACKUP_CONFIG_FILE}" 2>&1)"
+    then
+      echo "# Backup configuration could not be read" > "${LV_DB_BACKUP_CONFIG_FILE}"
+      echo "${LV_OUTPUT}" | awk '{printf("   %s\n", $0)}' >> "${LV_DB_BACKUP_CONFIG_FILE}"
+    fi
+  }
+
+  ## Prevent doing funny stuff (rm) if this variable is missing.
+  if [[ -z "${GV_DB_BACKUP_CONFIG_DIR}" ]]
+  then
+    echo "Config variable \"GV_DB_BACKUP_CONFIG_DIR\" is not set. Can't get DBAASCLI backup config."
+    return 1
+  fi
+  ## This can only work if the /bin/dbaascli binary exists. Basically: in OCI Exadata Systems
+  if [[ -x "/bin/dbaascli" ]]
+  then
+    mkdir -p "${GV_DB_BACKUP_CONFIG_DIR}"
+    ## This block can take a few seconds. The result is not needed immediately.
+    ## To prevent blocking the current session it is run in a subshelol, pushed
+    ## to the background and disowned. This prevents any "unexpected" output
+    ## in the shell session.
+    (
+      read_backup_config "${LV_TARGET_DB_NAME}" "${LV_DB_BACKUP_CONFIG_FILE}" &>/dev/null & disown
+    )
   fi
 }
 list_sids() {
