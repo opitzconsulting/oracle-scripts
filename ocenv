@@ -2280,6 +2280,12 @@ sta() {
   echo "INSTANCE STATUS     : ${GV_INSTANCE_STATUS}"
   # shellcheck disable=2153
   echo "INSTANCE START TIME : ${GV_INSTANCE_STARTUP}"
+  if [[ -x "${ORACLE_HOME}/bin/oraversion" ]]
+  then
+    echo "ORACLE_HOME VERSION : $(oraversion -compositeVersion)"
+  else
+    echo "ORACLE_HOME VERSION : ${GV_DB_VERSION}"
+  fi
   echo "COMPATIBLE PARAMETER: ${GV_COMPAT_COLOR}${GV_DB_COMPATIBLE}${GV_CCLR}${GV_COMPAT_HINT}"
   unset GV_PDB_LIST
   if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
