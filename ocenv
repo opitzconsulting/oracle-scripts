@@ -162,11 +162,11 @@ if [[ -d "/opt/freeware/bin/" ]]; then export PATH="/opt/freeware/bin/:${PATH}";
 
 if [[ -z "${GV_INITIAL_VARS_SAVED}" ]]
 then
-  export ORIGINAL_SQLPATH_PRE_ENVLOAD="${SQLPATH}"
-  export ORIGINAL_ORACLE_PATH_PRE_ENVLOAD="${ORACLE_PATH}"
-  export ORIGINAL_PATH_PRE_ENVLOAD="${PATH}"
-  export ORIGINAL_LIBPATH_PRE_ENVLOAD="${LIBPATH}"
-  export ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD="${LD_LIBRARY_PATH}"
+  export GC_ORIGINAL_SQLPATH_PRE_ENVLOAD="${SQLPATH}"
+  export GC_ORIGINAL_ORACLE_PATH_PRE_ENVLOAD="${ORACLE_PATH}"
+  export GC_ORIGINAL_PATH_PRE_ENVLOAD="${PATH}"
+  export GC_ORIGINAL_LIBPATH_PRE_ENVLOAD="${LIBPATH}"
+  export GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD="${LD_LIBRARY_PATH}"
 
   export GV_INITIAL_VARS_SAVED=TRUE
   declare -a GV_ENV_SPECIFIC_VARS
@@ -236,7 +236,7 @@ dynamically generated to allow setting the environment for these targets.
 While sourcing these configurations will be set
  * A login.sql will be created in
       ${GV_SQL_DIR}/sql
-   and the variables SQL_PATH and ORACLE_PATH will be defined to point to this
+   and the variables SQLPATH and ORACLE_PATH will be defined to point to this
    directory, to allow autoexecution of this script when starting SQL*Plus.
  * An alias definition \"ocenv\" will be appended to .bashrc if not present
  * The shell prompt has 2 lines and contains the complete working directory
@@ -427,8 +427,8 @@ EOT
 }
 
 set_sql_path_vars() {
-  export SQLPATH="${ORIGINAL_SQLPATH_PRE_ENVLOAD}"
-  export ORACLE_PATH="${ORIGINAL_ORACLE_PATH_PRE_ENVLOAD}"
+  export SQLPATH="${GC_ORIGINAL_SQLPATH_PRE_ENVLOAD}"
+  export ORACLE_PATH="${GC_ORIGINAL_ORACLE_PATH_PRE_ENVLOAD}"
   if [[ -d "${GV_SQL_DIR}tpt/" ]]
   then
     export SQLPATH="${GV_SQL_DIR}tpt/:${SQLPATH}"
@@ -488,11 +488,11 @@ then
   export HISTTIMEFORMAT="%F %T "
   if [[ "${USER}" == "root" ]]
   then
-    export PROMPT_COMMAND='LAST_RETCODE=$?; builtin echo -ne "\n[${GV_T_GREEN}${USER}${GV_T_WHITE}@${HOSTNAME}] [${PWD}]"; [ $LAST_RETCODE = 0 ] && builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[1;32m${LAST_RETCODE}\e[0m\n" || builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[31m${LAST_RETCODE}\e[0m\n"'
+    export PROMPT_COMMAND='LAST_RETCODE=$?; builtin echo -ne "\n[${GV_T_GREEN}${USER}${GV_T_WHITE}@${HOSTNAME}] [${PWD}]"; [[ ${LAST_RETCODE} = 0 ]] && builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[1;32m${LAST_RETCODE}\e[0m\n" || builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[31m${LAST_RETCODE}\e[0m\n"'
     export PS1="${GV_P_B_BOLD}#${GV_P_CCLR} "
     export PS2="${GV_P_B_BOLD}#${GV_P_CCLR} "
   else
-    export PROMPT_COMMAND='LAST_RETCODE=$?; builtin echo -ne "\n[${GV_T_GREEN}${USER}${GV_T_WHITE}@${HOSTNAME}] [${GV_T_RED}${ORACLE_SID}${GV_T_WHITE}] [${PWD}]"; [ $LAST_RETCODE = 0 ] && builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[1;32m${LAST_RETCODE}\e[0m\n" || builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[31m${LAST_RETCODE}\e[0m\n"'
+    export PROMPT_COMMAND='LAST_RETCODE=$?; builtin echo -ne "\n[${GV_T_GREEN}${USER}${GV_T_WHITE}@${HOSTNAME}] [${GV_T_RED}${ORACLE_SID}${GV_T_WHITE}] [${PWD}]"; [[ ${LAST_RETCODE} = 0 ]] && builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[1;32m${LAST_RETCODE}\e[0m\n" || builtin echo -ne "\e[$((COLUMNS - ${#LAST_RETCODE}))G\e[31m${LAST_RETCODE}\e[0m\n"'
     export PS1="${GV_P_B_BOLD}\$${GV_P_CCLR} "
     export PS2="${GV_P_B_BOLD}\$${GV_P_CCLR} "
   fi
@@ -525,88 +525,88 @@ fi
 
 mkdir -p "${GV_SQL_DIR}"
 cat > "${GV_SQL_DIR}/login.sql" <<-"EOT"
-  SET FEEDBACK   OFF
-  SET TERMOUT    OFF
-  SET TERMOUT    OFF
-  SET PAGESIZE    50
-  SET LINESIZE   200
+SET FEEDBACK   OFF
+SET TERMOUT    OFF
+SET TERMOUT    OFF
+SET PAGESIZE    50
+SET LINESIZE   200
 
-  DEFINE GE12 = ""
-  DEFINE LT12 = ""
-  DEFINE GE10 = ""
-  DEFINE LT10 = ""
+DEFINE GE12 = ""
+DEFINE LT12 = ""
+DEFINE GE10 = ""
+DEFINE LT10 = ""
 
-  -- Get helper-variables to allow version-dependent modification of following query
-  COL ge12 NEW_VALUE GE12
-  COL lt12 NEW_VALUE LT12
-  COL ge10 NEW_VALUE GE10
-  COL lt10 NEW_VALUE LT10
-  SELECT CASE WHEN rel <  12 THEN '--' END ge12,
-         CASE WHEN rel >= 12 THEN '--' END lt12,
-         CASE WHEN rel <  10 THEN '--' END ge10,
-         CASE WHEN rel >= 10 THEN '--' END lt10
-  FROM (SELECT RTRIM(SUBSTR(banner, INSTR(banner, 'Release ', 1, 1)+8, 2), '.') rel
-        FROM v$version
-        WHERE ROWNUM = 1);
+-- Get helper-variables to allow version-dependent modification of following query
+COL ge12 NEW_VALUE GE12
+COL lt12 NEW_VALUE LT12
+COL ge10 NEW_VALUE GE10
+COL lt10 NEW_VALUE LT10
+SELECT CASE WHEN rel <  12 THEN '--' END ge12,
+       CASE WHEN rel >= 12 THEN '--' END lt12,
+       CASE WHEN rel <  10 THEN '--' END ge10,
+       CASE WHEN rel >= 10 THEN '--' END lt10
+FROM (SELECT RTRIM(SUBSTR(banner, INSTR(banner, 'Release ', 1, 1)+8, 2), '.') rel
+      FROM v$version
+      WHERE ROWNUM = 1);
 
-  DEFINE gv_gname="IDLE> "
-  COLUMN global_name NEW_VALUE gv_gname
+DEFINE gv_gname="IDLE> "
+COLUMN global_name NEW_VALUE gv_gname
 
-  -- Query username, instance-name and (on 12c) container-name
-  -- Set SQLPROMPT to combination of the results
-  SELECT   SYS_CONTEXT('USERENV', 'SESSION_USER') || '@'||
-  &&GE12     CASE WHEN SYS_CONTEXT('USERENV','CON_NAME') != 'CDB$ROOT' THEN UPPER(SYS_CONTEXT('USERENV','CON_NAME'))
-  &&GE12     ELSE
-           SYS_CONTEXT('USERENV', 'INSTANCE_NAME')
-  &&GE12   END
-         ||CHR(10)
-         ||'SQL> ' global_name
-  FROM dual;
+-- Query username, instance-name and (on 12c) container-name
+-- Set SQLPROMPT to combination of the results
+SELECT   SYS_CONTEXT('USERENV', 'SESSION_USER') || '@'||
+&&GE12     CASE WHEN SYS_CONTEXT('USERENV','CON_NAME') != 'CDB$ROOT' THEN UPPER(SYS_CONTEXT('USERENV','CON_NAME'))
+&&GE12     ELSE
+         SYS_CONTEXT('USERENV', 'INSTANCE_NAME')
+&&GE12   END
+       ||CHR(10)
+       ||'SQL> ' global_name
+FROM dual;
 
-  SET SQLPROMPT   "&gv_gname"
+SET SQLPROMPT   "&gv_gname"
 
-  ALTER SESSION SET NLS_DATE_FORMAT="YYYY-MM-DD HH24:MI:SS";
-  ALTER SESSION SET NLS_TIMESTAMP_FORMAT="YYYY-MM-DD HH24:MI:SS.FF";
-  ALTER SESSION SET NLS_TIMESTAMP_TZ_FORMAT="YYYY-MM-DD HH24:MI:SS.FF TZR";
+ALTER SESSION SET NLS_DATE_FORMAT="YYYY-MM-DD HH24:MI:SS";
+ALTER SESSION SET NLS_TIMESTAMP_FORMAT="YYYY-MM-DD HH24:MI:SS.FF";
+ALTER SESSION SET NLS_TIMESTAMP_TZ_FORMAT="YYYY-MM-DD HH24:MI:SS.FF TZR";
 
-  -- Various columns adjustment
-  COLUMN name                       FORMAT A40
-  COLUMN tablespace_name            FORMAT A40
-  COLUMN member                     FORMAT A80
-  COLUMN file_name                  FORMAT A50
-  COLUMN sql_text                   FORMAT A100 WRAPPED
+-- Various columns adjustment
+COLUMN name                       FORMAT A40
+COLUMN tablespace_name            FORMAT A40
+COLUMN member                     FORMAT A80
+COLUMN file_name                  FORMAT A50
+COLUMN sql_text                   FORMAT A100 WRAPPED
 
-  -- Used for the SHOW ERRORS command
-  COLUMN LINE/COL                   FORMAT A8
-  COLUMN ERROR                      FORMAT A65  WORD_WRAPPED
+-- Used for the SHOW ERRORS command
+COLUMN LINE/COL                   FORMAT A8
+COLUMN ERROR                      FORMAT A65  WORD_WRAPPED
 
-  -- Used for the SHOW SGA command
-  COLUMN name_col_plus_show_sga     FORMAT A30
-  COLUMN units_col_plus_show_sga    FORMAT A15
+-- Used for the SHOW SGA command
+COLUMN name_col_plus_show_sga     FORMAT A30
+COLUMN units_col_plus_show_sga    FORMAT A15
 
-  -- Defaults for SHOW PARAMETERS
-  COLUMN name_col_plus_show_param   FORMAT A36 HEADING NAME
-  COLUMN value_col_plus_show_param  FORMAT A70 HEADING VALUE
+-- Defaults for SHOW PARAMETERS
+COLUMN name_col_plus_show_param   FORMAT A36 HEADING NAME
+COLUMN value_col_plus_show_param  FORMAT A70 HEADING VALUE
 
-  -- Defaults for SHOW RECYCLEBIN
-  COLUMN origname_plus_show_recyc   FORMAT A16 HEADING 'ORIGINAL NAME'
-  COLUMN objectname_plus_show_recyc FORMAT A30 HEADING 'RECYCLEBIN NAME'
-  COLUMN objtype_plus_show_recyc    FORMAT A12 HEADING 'OBJECT TYPE'
-  COLUMN droptime_plus_show_recyc   FORMAT A19 HEADING 'DROP TIME'
+-- Defaults for SHOW RECYCLEBIN
+COLUMN origname_plus_show_recyc   FORMAT A16 HEADING 'ORIGINAL NAME'
+COLUMN objectname_plus_show_recyc FORMAT A30 HEADING 'RECYCLEBIN NAME'
+COLUMN objtype_plus_show_recyc    FORMAT A12 HEADING 'OBJECT TYPE'
+COLUMN droptime_plus_show_recyc   FORMAT A19 HEADING 'DROP TIME'
 
-  -- Miscelaneous
-  COLUMN column_name                FORMAT A30
-  COLUMN segment_name               FORMAT A30 TRUNC
-  COLUMN program                    FORMAT A30 TRUNC
-  COLUMN what                       FORMAT A50 WORD_WRAPPED
-  COLUMN plan_plus_exp              FORMAT A100
+-- Miscelaneous
+COLUMN column_name                FORMAT A30
+COLUMN segment_name               FORMAT A30 TRUNC
+COLUMN program                    FORMAT A30 TRUNC
+COLUMN what                       FORMAT A50 WORD_WRAPPED
+COLUMN plan_plus_exp              FORMAT A100
 
-  SET FEEDBACK    ON
-  SET EXITCOMMIT OFF
-  SET VERIFY      ON
-  SET LONG     10000
-  SET TAB        OFF
-  SET TERMOUT     ON
+SET FEEDBACK    ON
+SET EXITCOMMIT OFF
+SET VERIFY      ON
+SET LONG     10000
+SET TAB        OFF
+SET TERMOUT     ON
 EOT
 if [[ -f "${GV_CUSTOM_LOGIN_SQL}" ]]
 then
@@ -745,7 +745,7 @@ clroraenv() {
   unset ORACLE_SID
   unset GV_PDB_LIST
   unset TNS_ADMIN
-  export PATH="${ORIGINAL_PATH_PRE_ENVLOAD}"
+  export PATH="${GC_ORIGINAL_PATH_PRE_ENVLOAD}"
 }
 add_env_specific_var() {
   if [[ -n "${1}" ]]
@@ -767,13 +767,13 @@ set_ora_home_env() {
   fi
   case "$(uname -s)" in
     "Linux")
-      export LD_LIBRARY_PATH=${ORACLE_HOME}/lib:${ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD}
+      export LD_LIBRARY_PATH=${ORACLE_HOME}/lib:${GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD}
     ;;
     "AIX")
-      export LIBPATH=${ORACLE_HOME}/lib:${ORIGINAL_LIBPATH_PRE_ENVLOAD}
+      export LIBPATH=${ORACLE_HOME}/lib:${GC_ORIGINAL_LIBPATH_PRE_ENVLOAD}
     ;;
   esac
-  export PATH=${ORACLE_HOME}/bin:${ORACLE_HOME}/OPatch:${ORIGINAL_PATH_PRE_ENVLOAD}
+  export PATH=${ORACLE_HOME}/bin:${ORACLE_HOME}/OPatch:${GC_ORIGINAL_PATH_PRE_ENVLOAD}
   unset GV_PDB_LIST
 }
 myoraenv_simple() {
@@ -1244,7 +1244,7 @@ asmdu() {
             WHERE UPPER(full_alias_path) LIKE UPPER('+${LV_BASEDIR}%'))
       GROUP BY base_path, sub_item
       ORDER BY base_path, sub_item
-      " | awk -v D="$LV_BASEDIR" '
+      " | awk -v D="${LV_BASEDIR}" '
       BEGIN {
         printf("\n\t\t%40s\n\n", D " subdirectories size") ;
         printf("%33s%16s%16s\n", "Subdir", "Used MB", "Mirror MB") ;
@@ -1525,12 +1525,12 @@ unalias vit 2>/dev/null
 vit() {
   unset LV_FILE_ARR
   # widely unknown, this is a possible location
-  if [[ -f ${HOME}/.tnsnames.ora ]]
+  if [[ -f "${HOME}/.tnsnames.ora" ]]
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${HOME}/.tnsnames.ora"
   fi
   # TNS_ADMIN variable might be used to force a directory for SQLnet files
-  if [[ -n "${TNS_ADMIN}" && -f ${TNS_ADMIN}/tnsnames.ora ]] && ! in_list "${TNS_ADMIN}/tnsnames.ora" "${LV_FILE_ARR[@]}"
+  if [[ -n "${TNS_ADMIN}" && -f "${TNS_ADMIN}/tnsnames.ora" ]] && ! in_list "${TNS_ADMIN}/tnsnames.ora" "${LV_FILE_ARR[@]}"
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${TNS_ADMIN}/tnsnames.ora"
   fi
@@ -1540,7 +1540,7 @@ vit() {
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="/etc/tnsnames.ora"
   fi
   # most installations still use this default path
-  if [[ -f ${ORACLE_HOME}/network/admin/tnsnames.ora ]] && ! in_list "${ORACLE_HOME}/network/admin/tnsnames.ora" "${LV_FILE_ARR[@]}"
+  if [[ -f "${ORACLE_HOME}/network/admin/tnsnames.ora" ]] && ! in_list "${ORACLE_HOME}/network/admin/tnsnames.ora" "${LV_FILE_ARR[@]}"
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${ORACLE_HOME}/network/admin/tnsnames.ora"
   fi
@@ -1578,11 +1578,11 @@ vit() {
 unalias vil 2>/dev/null
 vil() {
   unset LV_FILE_ARR
-  if [[ -f ${HOME}/.listener.ora ]]
+  if [[ -f "${HOME}/.listener.ora" ]]
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${HOME}/.listener.ora"
   fi
-  if [[ -n "${TNS_ADMIN}" && -f ${TNS_ADMIN}/listener.ora ]]
+  if [[ -n "${TNS_ADMIN}" && -f "${TNS_ADMIN}/listener.ora" ]]
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${TNS_ADMIN}/listener.ora"
   fi
@@ -1597,7 +1597,7 @@ vil() {
       LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${LV_FILE}"
     fi
   done <<< "$(grep -v -e '^[[:space:]]*$' -e '^[ ]*#' -e '^[*]:' /etc/oratab 2>/dev/null | awk -F: '{printf("%s/network/admin/listener.ora\n", $2);}' | sort -u)"
-  if [[ -f ${ORACLE_HOME}/network/admin/listener.ora ]]
+  if [[ -f "${ORACLE_HOME}/network/admin/listener.ora" ]]
   then
     if ! in_list "${ORACLE_HOME}/network/admin/listener.ora" "${LV_FILE_ARR[@]}"
     then
@@ -1968,7 +1968,7 @@ exec_asm_sql_data() {
       echo "Evironment for ASM-instance \"${GV_ASM_SID}\" could not be set. Abort" 1>&2
       local LV_RET_CODE=1
     fi
-    return $LV_RET_CODE
+    return ${LV_RET_CODE}
   )
 }
 get_lsnr_tracefile(){
@@ -2339,7 +2339,7 @@ generate_alias_for_home() {
 generate_alias_for_dbuniquename() {
   local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC
   LV_DB_UNIQUE_NAME="$1"
-  LV_DB_UNIQUE_NAME_LC="$(echo "$LV_DB_UNIQUE_NAME" | to_lower)"
+  LV_DB_UNIQUE_NAME_LC="$(echo "${LV_DB_UNIQUE_NAME}" | to_lower)"
   LV_SID="$2"
   ## If GV_GRID_HOME is set, then Grid Infrastructure is assumed to be running
   ## In this case, myoraenv will read basic information from there, even if
@@ -2357,7 +2357,7 @@ generate_alias_for_sid() {
   LV_SID="$1"
   LV_ORA_HOME="$2"
   LV_TNS_ADMIN="$3"
-  LV_SID_LC="$(echo "$LV_SID" | to_lower)"
+  LV_SID_LC="$(echo "${LV_SID}" | to_lower)"
   ## If GV_GRID_HOME is set, then Grid Infrastructure is assumed to be running
   ## In this case, myoraenv will read basic information from there, even if
   ## get_sid_info cannot read it from the instance (e.g. because it's not running)
@@ -2642,7 +2642,7 @@ list_sids() {
     if ! in_list "${LV_SID}" "${GV_ALIAS_LIST[@]}" && [[ -n "${LV_PROC_USER}" ]]
     then
       local LV_SID_LC LV_ORATAB LV_ORA_HOME
-      LV_SID_LC="$(echo "$LV_SID" | to_lower)"
+      LV_SID_LC="$(echo "${LV_SID}" | to_lower)"
       LV_ORATAB="$(grep "^${LV_SID}:" /etc/oratab 2>/dev/null)"
       LV_ORA_HOME="$(echo "${LV_ORATAB}" | cut -d: -f2)"
       if [[ "${LV_IS_RAC}" == "TRUE" && -z "${LV_ORA_HOME}" ]]
