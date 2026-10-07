@@ -685,7 +685,7 @@ detect_grid_infrastructure_and_asm() {
   export GV_GRID_HOME
 
   ## ASM Instance from Grid Infrastructure
-  if [[ -n "${GV_GRID_HOME}" ]]
+  if [[ -n "${GV_GRID_HOME}" && -z "${GV_ASM_SID}" ]]
   then
     local LV_PROC LV_ASM_SID
     LV_PROC=$(ps -eo user,args | awk /[[:alpha:]]_smon_\\+ASM/'{printf("%s,%s\n", $1, $2)}')
@@ -2385,7 +2385,7 @@ list_homes() {
   declare -a LV_ORA_INSTLOC_LIST
   while read -r LV_ORA_INSTLOC_ELEM
   do
-    if [[ -n "${LV_ORA_INSTLOC_ELEM}" ]]
+    if [[ -n "${LV_ORA_INSTLOC_ELEM}" && -f "${LV_ORA_INSTLOC_ELEM}" ]]
     then
       LV_ORA_INSTLOC_LIST[${#LV_ORA_INSTLOC_LIST[@]}]="${LV_ORA_INSTLOC_ELEM}"
     fi
@@ -2907,12 +2907,19 @@ get_sqlzauberkasten_oracle() {
 }
 
 list_env() {
+  local LV_ORACLE_SID="${ORACLE_SID}"
   clroraenv
   clear_aliases
+  detect_grid_infrastructure_and_asm
   list_homes
   list_sids
   list_listener
-  if [[ -n "${GV_DEFAULT_ENV_NAME}" ]]
+  if in_list "${LV_ORACLE_SID}" "${GV_DB_SID_LIST[@]}"
+  then
+    shopt -s expand_aliases
+    ${LV_ORACLE_SID}
+    shopt -u expand_aliases
+  elif [[ -n "${GV_DEFAULT_ENV_NAME}" ]]
   then
     if ! eval "${GV_DEFAULT_ENV_NAME}"
     then
