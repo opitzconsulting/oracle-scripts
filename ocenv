@@ -681,20 +681,8 @@ is_rac() {
 }
 
 detect_grid_infrastructure_and_asm() {
-  local LV_IS_RAC
-  LV_IS_RAC=$(is_rac && echo TRUE || echo FALSE);
-
   GV_GRID_HOME=$(awk -F= '/crs_home/{print $2}' /etc/oracle/olr.loc 2>/dev/null)
   export GV_GRID_HOME
-
-  local LV_ASM_LINE_LIST
-  LV_ASM_LINE_LIST=$(grep '^+ASM[0-9]*:[^:]\+:.*$' /etc/oratab 2>/dev/null)
-  local LV_ASM_LINE_COUNT
-  LV_ASM_LINE_COUNT="$(echo "${LV_ASM_LINE_LIST}" | wc -l)"
-  if [[ "${LV_ASM_LINE_COUNT}" -gt 1 ]]
-  then
-    echo_tty "${GV_B_RED}More than one ASM-instance in /etc/oratab! Using only the first.${GV_CCLR}" 1>&2
-  fi
 
   ## ASM Instance from Grid Infrastructure
   if [[ -n "${GV_GRID_HOME}" ]]
@@ -2498,15 +2486,10 @@ gather_dbaascli_backup_config() {
   fi
 }
 list_sids() {
-  local LV_IS_RAC LV_ASM_LINE_LIST LV_ASM_LINE_COUNT
+  local LV_IS_RAC
   unset GV_DB_SID_LIST
   LV_IS_RAC=$(is_rac && echo TRUE || echo FALSE);
-  LV_ASM_LINE_LIST=$(grep '^+ASM[0-9]*:[^:]\+:.*$' /etc/oratab 2>/dev/null)
-  LV_ASM_LINE_COUNT="$(echo "${LV_ASM_LINE_LIST}" | wc -l)"
-  if [[ "${LV_ASM_LINE_COUNT}" -gt 1 ]]
-  then
-    echo "${GV_B_RED}More than one ASM-instance in /etc/oratab! Using only the first.${GV_CCLR}"
-  fi
+
   ## ASM Instance from Grid Infrastructure
   if [[ -n "${GV_GRID_HOME}" ]]
   then
