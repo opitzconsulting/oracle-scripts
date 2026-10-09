@@ -2931,9 +2931,13 @@ read_proxy() {
   printf "Currently the environment the following proxy defined:\n"
   printf "  HTTPS_PROXY=\"%s\"\n" "${HTTPS_PROXY}"
   printf "Press <ENTER> to keep this unchanged\n"
+  printf "Enter single space to clear HTTPS_PROXY variable\n"
   printf "\n"
   read -r -p "Enter proxy (Format: [protocol://]<host>[:port]) to access internet servers: " LV_PROXY_URL
-  if [[ -n "${LV_PROXY_URL}" ]]
+  if [[ "${LV_PROXY_URL}" == " " ]]
+  then
+    unset HTTPS_PROXY
+  elif [[ -n "${LV_PROXY_URL}" ]]
   then
     export HTTPS_PROXY="${LV_PROXY_URL}"
   fi
