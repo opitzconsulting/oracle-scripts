@@ -541,6 +541,7 @@ then
         break;
       fi
     done <<< "$(find ~ -type f -executable -name rlwrap 2>/dev/null)"
+    unset LV_RLWRAP_BINARY
   fi
 fi
 
