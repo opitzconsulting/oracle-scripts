@@ -1711,15 +1711,23 @@ vil() {
 hugepageinfo() {
   awk '
     /Hugepagesize:/{p=$2}
-    / 0 /{next}/ kB$/{
-      v[sprintf("%9d GB %-s",int($2/1024/1024),$0)]=$0;
+    / 0 /{
+      if ( $0 !~ /HugePage/) {
+        next
+      }
+    }
+    / kB$/{
+      v[sprintf("%d;%9d GB %-s", $2, int($2/1024/1024),$0)]=$0;
       next
     }
-    {h[$0]=$2}
+    {
+      h[$0]=$2;
+    }
     END{
       for(k in v) print k;
-      for (k in h) print sprintf("%9d GB %-s",p*h[k]/1024/1024,k)
-    }' /proc/meminfo | sort -nr | grep --color=auto -iE "^|(HugePage)[^:]*";
+      for (k in h) print sprintf("%d;%9d GB %-s", p*h[k], p*h[k]/1024/1024, k);
+    }' /proc/meminfo | sort -nr | sed -e 's/[[:digit:]]*;//g' \
+      | grep --color=auto -iE "^|[^[:space:]]*(HugePage)[^:]*";
 }
 grplogs() {
   local LV_MATCH_CASEINSENSITIVE LV_LINE_FOR_GREP LV_REGEXP
