@@ -2319,7 +2319,43 @@ check_compatible_param_value() {
   GV_COMPAT_COLOR="${GV_B_RED}"
   GV_COMPAT_HINT="         (exec \"compatible_info\" for details)"
   GV_COMPAT_MSG="Compatible parameter could not be evaluated, defaulting to status \"error\"."
-  if in_list "${GV_DB_VERSION:0:6}" "18.0.0" "19.0.0" "21.0.0" "23.0.0"
+  if [[ "${GV_DB_VERSION:0:6}" == "23.0.0" ]]
+  then
+    local LV_MINOR_VERSION LV_COMPAT_TARGET LV_COMPAT_WARN
+    LV_MINOR_VERSION="$(echo "${GV_DB_VERSION_FULL}" | cut -d. -f2)"
+    case "${LV_MINOR_VERSION}" in
+      0|1|2|3)
+        LV_COMPAT_TARGET="23.4.0"
+        LV_COMPAT_WARN=" (Undefined minor version \"${LV_MINOR_VERSION}\" (should be >= 4))"
+        ;;
+      4)
+        LV_COMPAT_TARGET="23.4.0"
+        ;;
+      5)
+        LV_COMPAT_TARGET="23.5.0"
+        ;;
+      *)
+        LV_COMPAT_TARGET="23.6.0"
+        ;;
+    esac
+
+    if [[ "${LV_COMPAT_TARGET:0:6}" == "${GV_DB_COMPATIBLE}" ]]
+    then
+      GV_COMPAT_COLOR="${GV_B_GREEN}"
+      GV_COMPAT_HINT=""
+      GV_COMPAT_MSG="Compatible parameter is set as recommended.${LV_COMPAT_WARN}"
+    elif [[ "${LV_COMPAT_TARGET:0:3}" == "${GV_DB_COMPATIBLE:0:3}" ]]
+    then
+      GV_COMPAT_COLOR="${GV_B_YELLOW}"
+      GV_COMPAT_HINT="         (exec \"compatible_info\" for details)"
+      GV_COMPAT_MSG="Compatible has correct base version, but does not follow the recommendation from the documentation."
+    elif [[ "${LV_COMPAT_TARGET:0:3}" > "${GV_DB_COMPATIBLE:0:3}" ]]
+    then
+      GV_COMPAT_COLOR="${GV_B_RED}"
+      GV_COMPAT_HINT="         (exec \"compatible_info\" for details)"
+      GV_COMPAT_MSG="Compatible parameter is to a version older than the one of this ORACLE_HOME."
+    fi
+  elif in_list "${GV_DB_VERSION:0:6}" "18.0.0" "19.0.0" "21.0.0"
   then
     if [[ "${GV_DB_VERSION:0:6}" == "${GV_DB_COMPATIBLE}" ]]
     then
