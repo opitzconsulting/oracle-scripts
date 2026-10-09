@@ -713,7 +713,7 @@ detect_grid_infrastructure_and_asm() {
     LV_ASM_SID="$(echo "${LV_PROC}" | cut -d, -f2 | cut -d_ -f3)"
     if [[ -z "${LV_ASM_SID}" ]]
     then
-      LV_ASM_SID="$("${GV_GRID_HOME}/bin/crsctl" stat res ora.asm -p -n "$(hostname | cut -d. -f1)" | grep "^GEN_USR_ORA_INST_NAME=" | cut -d= -f2)"
+      LV_ASM_SID="$(crsctl_stat_res "ora.asm.type" "GEN_USR_ORA_INST_NAME" | grep "^GEN_USR_ORA_INST_NAME=" | cut -d= -f2)"
     fi
     if [[ -n "${LV_ASM_SID}" ]]
     then
@@ -894,8 +894,9 @@ myoraenv() {
     LV_ORACLE_HOME="${GV_GRID_HOME}"
   elif [[ -n "${GV_GRID_HOME}" ]]
   then
-    LV_CRS_OUTPUT="$("${GV_GRID_HOME}"/bin/crsctl stat res -p -w "((TYPE = ora.database.type) and (GEN_USR_ORA_INST_NAME = ${LV_ORACLE_SID})) -n $(hostname | cut -d. -f1)")"
+    LV_CRS_OUTPUT="$(crsctl_stat_res "ora.database.type" "ORACLE_HOME,USR_ORA_ENV,USR_ORA_DB_NAME,DB_UNIQUE_NAME" "GEN_USR_ORA_INST_NAME" "${LV_ORACLE_SID}" )"
     LV_ORACLE_HOME=$(echo "${LV_CRS_OUTPUT}" | grep "^ORACLE_HOME=" | cut -d"=" -f2)
+
     if [[ -n "${LV_ORACLE_HOME}" ]]
     then
       LV_TNS_ADMIN=$(echo "${LV_CRS_OUTPUT}" | grep "^USR_ORA_ENV=TNS_ADMIN=" | cut -d"=" -f3)
@@ -962,7 +963,7 @@ get_cs_db_unique_name_from_gi() {
   LV_DB_UNIQUE_NAME_CI="${1}";
   if [[ -n "${GV_GRID_HOME}" ]]
   then
-    LV_DB_UNIQUE_NAME=$("${GV_GRID_HOME}"/bin/crsctl stat res -p -w "((TYPE = ora.database.type))" | grep '^DB_UNIQUE_NAME=' | sort -u | grep -i "=${LV_DB_UNIQUE_NAME_CI}$" | cut -d= -f2)
+    LV_DB_UNIQUE_NAME=$(crsctl_stat_res "ora.database.type" "DB_UNIQUE_NAME" | sort -u | grep -i "=${LV_DB_UNIQUE_NAME_CI}$" | cut -d= -f2)
   fi
   if [[ -z "${LV_DB_UNIQUE_NAME}" ]]
   then
@@ -2623,7 +2624,7 @@ list_sids() {
   if [[ -n "${GV_GRID_HOME}" ]]
   then
     typeset LV_DB_RESOURCE_LIST
-    LV_DB_RESOURCE_LIST=$("${GV_GRID_HOME}/bin/crsctl" stat res -p -w 'TYPE = ora.database.type' -attr "NAME,ACL,DB_UNIQUE_NAME,ORACLE_HOME,USR_ORA_ENV,GEN_USR_ORA_INST_NAME@SERVERNAME($(hostname | cut -d. -f1))" | awk -F= '
+    LV_DB_RESOURCE_LIST=$(crsctl_stat_res "ora.database.type" "NAME,ACL,DB_UNIQUE_NAME,ORACLE_HOME,USR_ORA_ENV,GEN_USR_ORA_INST_NAME" | awk -F= '
       BEGIN{
         v_prefix="";
       }
