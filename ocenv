@@ -1668,17 +1668,17 @@ vil() {
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${HOME}/.listener.ora"
   fi
-  if [[ -n "${TNS_ADMIN}" && -f "${TNS_ADMIN}/listener.ora" ]]
+  if [[ -n "${TNS_ADMIN}" && -f "${TNS_ADMIN}/listener.ora" ]] && ! in_list "${TNS_ADMIN}/listener.ora" "${LV_FILE_ARR[@]}"
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${TNS_ADMIN}/listener.ora"
   fi
-  if [[ -f /etc/listener.ora ]]
+  if [[ -f /etc/listener.ora ]] && ! in_list "/etc/listener.ora" "${LV_FILE_ARR[@]}"
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="/etc/listener.ora"
   fi
   while read -r LV_FILE
   do
-    if [[ -e "${LV_FILE}" ]]
+    if [[ -e "${LV_FILE}" ]] && ! in_list "${LV_FILE}" "${LV_FILE_ARR[@]}"
     then
       LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${LV_FILE}"
     fi
