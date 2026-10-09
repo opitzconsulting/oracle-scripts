@@ -1097,6 +1097,13 @@ sqlcl() {
 }
 pdbsqlint() {
   local LV_PDB_NAME LV_BINARY
+  if [[ -z "${1}" || ( "${1}" != "sqlplus" && "${1}" != "sqlcl" ) ]]
+  then
+    echo "Internal method, first parameter must be \"sqlplus\" or \"sqlcl\"." 1>&2
+    return 1
+  fi
+  LV_BINARY="${1}"
+  shift
   if [[ ${#GV_PDB_LIST[@]} -eq 0 ]]
   then
     echo "Selected environment doesn't have PDBs." 1>&2
@@ -1105,35 +1112,34 @@ pdbsqlint() {
   then
     echo "Connecting with only existing PDB \"${GV_PDB_LIST[*]}\"." 1>&2
     LV_PDB_NAME="${GV_PDB_LIST[*]}"
-  elif [[ -z "${1}" || ( "${1}" != "sqlplus" && "${1}" != "sqlcl" ) ]]
-  then
-    echo "Internal method, first parameter must be \"sqlplus\" or \"sqlcl\"." 1>&2
-    return 1
-  elif [[ -z "${2}" ]]
+    if [[ "${LV_PDB_NAME}" == "${1}" ]]
+    then
+      shift
+    fi
+  elif [[ -z "${1}" ]]
   then
     echo "Please provide PDB-name as first parameter." 1>&2
     echo "Possible names are:" 1>&2
     echo "${GV_PDB_LIST[@]}" | awk '{printf("   %s\n", $0)}' 1>&2
     return 1
-  elif ! in_list "${2}" "${GV_PDB_LIST[@]}"
+  elif ! in_list "${1}" "${GV_PDB_LIST[@]}"
   then
-    echo "Provided PDB '${2}' does not exist in current CDB." 1>&2
+    echo "Provided PDB '${1}' does not exist in current CDB." 1>&2
     echo "Possible names are:" 1>&2
     echo "${GV_PDB_LIST[@]}" | awk '{printf("   %s\n", $0)}' 1>&2
     echo "" 1>&2
     echo "This list is updated when setting the DB-environment" 1>&2
     return 1
+  else
+    LV_PDB_NAME="${1}"
+    shift
   fi
-  LV_PDB_NAME="${2}"
   if [[ -n "${TWO_TASK}" ]]
   then
     local LV_TWO_TASK="${TWO_TASK}"
     unset TWO_TASK
   fi
-  LV_BINARY="${1}"
-  shift
   export TWO_TASK="(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)(PROGRAM=oracle)(ARGS='(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)))'))(CONNECT_DATA=(SERVICE_NAME=${LV_PDB_NAME})))"
-  shift
 
   sqlint "${LV_BINARY}" "$@"
 
