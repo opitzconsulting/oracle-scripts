@@ -1214,7 +1214,7 @@ asmdu() {
   if ! is_asm_running
   then
     echo "No running ASM found. Abort."
-    exit 3
+    return 3
   fi
 
   typeset LV_DG_LIST LV_LIST_SUBDIRS
