@@ -1969,7 +1969,7 @@ to_lower() {
 # Prerequisites: None
 ################################################################################
 get_running_sids() {
-  ps -eo user,args | awk '/[[:alpha:]]_smon_[[:alnum:]]/{split($2, a, "_"); print a[3];}' | sort -u
+  ps -eo args | grep "[[:alpha:]]_smon_[[:alnum:]]" | cut -d_ -f3- | sort -u
 }
 ################################################################################
 # Find out if database-instance is running by looking for ora_smon process
