@@ -68,8 +68,8 @@ then
       GC_CMD_READLINK="PwdResolvePath"
     ;;
     *)
-      printf "\e[00;31mOS Typ \"%s\" nicht unterstuetzt. Abbruch.\e[00m\n" "${GV_OS_TYPE}" 1>&2
-      exit 1
+      printf "\e[00;31mOS type \"%s\" not supported. Abort.\e[00m\n" "${GV_OS_TYPE}" 1>&2
+      return 1
     ;;
   esac
   typeset -r GC_CMD_READLINK
@@ -1250,7 +1250,7 @@ unalias crsstat 2>/dev/null
 crsstat(){
   if [[ -z "${GV_GRID_HOME}" ]]
   then
-    echo "Kein GRID_HOME und damit keine Grid Infrastructure gefunden."
+    echo "No GRID_HOME found, Grid Infrastructure is not installed."
     return 0
   fi
   (
