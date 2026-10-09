@@ -1022,25 +1022,18 @@ unalias rmanc 2>/dev/null
 rmanc() {
   local LV_DB_BACKUP_CONFIG_FILE="${GV_DB_BACKUP_CONFIG_DIR}/${ORACLE_SID}.conf"
   local LV_CATALOG_CONSTR=nocatalog
-  if [[ -n "${TWO_TASK}" ]]
-  then
-    local LV_TWO_TASK="${TWO_TASK}"
-    unset TWO_TASK
-  fi
-  if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]]
-  then
-    if grep -qi "^backupDestination=dbrs$" "${LV_DB_BACKUP_CONFIG_FILE}"
+  (
+    if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]]
     then
-      export TNS_ADMIN="/var/opt/oracle/dbaas_acfs/${GV_DB_NAME}/TEMP_TNS"
-      LV_CATALOG_CONSTR="catalog /@DBRS"
+      if grep -qi "^backupDestination=dbrs$" "${LV_DB_BACKUP_CONFIG_FILE}"
+      then
+        export TNS_ADMIN="/var/opt/oracle/dbaas_acfs/${GV_DB_NAME}/TEMP_TNS"
+        LV_CATALOG_CONSTR="catalog /@DBRS"
+      fi
     fi
-  fi
-  # shellcheck disable=SC2086 ## Variable LV_CATALOG_CONSTR contains 2 parts that must not be quoted
-  ${GV_RLWRAP} "${ORACLE_HOME}/bin/rman" target / ${LV_CATALOG_CONSTR} "$@"
-  if [[ -n "${LV_TWO_TASK}" ]]
-  then
-    export TWO_TASK="${LV_TWO_TASK}"
-  fi
+    # shellcheck disable=SC2086 ## Variable LV_CATALOG_CONSTR contains 2 parts that must not be quoted
+    ${GV_RLWRAP} "${ORACLE_HOME}/bin/rman" target / ${LV_CATALOG_CONSTR} "$@"
+  )
 }
 sqlint() {
   local LV_BINARY
