@@ -2936,8 +2936,6 @@ read_proxy() {
   if [[ -n "${LV_PROXY_URL}" ]]
   then
     export HTTPS_PROXY="${LV_PROXY_URL}"
-  else
-    unset HTTPS_PROXY
   fi
 }
 update_autoupgrade() {
