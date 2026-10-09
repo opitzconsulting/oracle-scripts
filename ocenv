@@ -2987,44 +2987,51 @@ pull_ocenv_main() {
   update_ocenv
 }
 
-get_tpt_oracle() {
-  local RET_CODE
-  read_proxy
-  RET_CODE=$?
+################################################################################
+# Download a GitHub repository as ZIP and extract it into GV_SQL_DIR
+#
+# Parameters: $1 - download URL
+#             $2 - name of the top-level directory inside the ZIP file
+#             $3 - name of the target directory below GV_SQL_DIR
+################################################################################
+install_github_zip() {
+  local LC_URL="${1}" LC_EXTRACT_NAME="${2}" LC_TARGET_NAME="${3}"
+  local LV_ZIP_FILE LV_EXTRACT_DIR LV_RET_CODE=0
 
-  if [[ "${RET_CODE}" -eq 0 ]]
+  if [[ -z "${GV_SQL_DIR}" || ! -d "${GV_SQL_DIR}" ]]
   then
-    if curl -G https://codeload.github.com/tanelpoder/tpt-oracle/zip/master > "${GV_SQL_DIR}/tpt-oracle-master.zip"
-    then
-      if cd "${GV_SQL_DIR}"
-      then
-        unzip tpt-oracle-master.zip -d "${GV_SQL_DIR}"
-        rm -rf "${GV_SQL_DIR}/tpt"
-        mv "${GV_SQL_DIR}/tpt-oracle-master" "${GV_SQL_DIR}/tpt"
-      fi
-    fi
-    set_sql_path_vars
+    echo "SQL directory \"${GV_SQL_DIR}\" does not exist. Abort." 1>&2
+    return 1
   fi
+  LV_ZIP_FILE="${GV_SQL_DIR}/${LC_EXTRACT_NAME}.zip"
+  LV_EXTRACT_DIR="${GV_SQL_DIR}/${LC_EXTRACT_NAME}"
+
+  read_proxy
+  ## Remove leftovers of a previous failed run, otherwise unzip prompts
+  rm -rf "${LV_EXTRACT_DIR}"
+  if curl -f -L -o "${LV_ZIP_FILE}" "${LC_URL}" \
+     && unzip -q -o "${LV_ZIP_FILE}" -d "${GV_SQL_DIR}" \
+     && [[ -d "${LV_EXTRACT_DIR}" ]]
+  then
+    rm -rf "${GV_SQL_DIR:?}/${LC_TARGET_NAME}"
+    mv "${LV_EXTRACT_DIR}" "${GV_SQL_DIR}/${LC_TARGET_NAME}"
+  else
+    echo "Download or extraction of \"${LC_URL}\" failed. Keeping current version." 1>&2
+    LV_RET_CODE=1
+  fi
+  rm -rf "${LV_ZIP_FILE}" "${LV_EXTRACT_DIR}"
+  set_sql_path_vars
+  return "${LV_RET_CODE}"
+}
+
+get_tpt_oracle() {
+  install_github_zip "https://codeload.github.com/tanelpoder/tpt-oracle/zip/master" \
+    "tpt-oracle-master" "tpt"
 }
 
 get_sqlzauberkasten_oracle() {
-  local RET_CODE
-  read_proxy
-  RET_CODE=$?
-
-  if [[ "${RET_CODE}" -eq 0 ]]
-  then
-    if curl -G https://github.com/Rendanic/SQL-Zauberkasten/archive/refs/heads/master.zip > "${GV_SQL_DIR}/SQL-Zauberkasten-master.zip"
-    then
-      if cd "${GV_SQL_DIR}"
-      then
-        unzip SQL-Zauberkasten-master.zip -d "${GV_SQL_DIR}"
-        rm -rf "${GV_SQL_DIR}/zauberkasten"
-        mv "${GV_SQL_DIR}/SQL-Zauberkasten-master" "${GV_SQL_DIR}/zauberkasten"
-      fi
-    fi
-    set_sql_path_vars
-  fi
+  install_github_zip "https://github.com/Rendanic/SQL-Zauberkasten/archive/refs/heads/master.zip" \
+    "SQL-Zauberkasten-master" "zauberkasten"
 }
 
 list_env() {
