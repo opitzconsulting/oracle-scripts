@@ -164,6 +164,10 @@ if [[ -z "${GV_INITIAL_VARS_SAVED}" ]]
 then
   export GC_ORIGINAL_SQLPATH_PRE_ENVLOAD="${SQLPATH}"
   export GC_ORIGINAL_ORACLE_PATH_PRE_ENVLOAD="${ORACLE_PATH}"
+  if ! (echo "${PATH}" | grep -q "/usr/local/bin")
+  then
+    export PATH="${PATH}:/usr/local/bin"
+  fi
   export GC_ORIGINAL_PATH_PRE_ENVLOAD="${PATH}"
   export GC_ORIGINAL_LIBPATH_PRE_ENVLOAD="${LIBPATH}"
   export GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD="${LD_LIBRARY_PATH}"
@@ -781,10 +785,6 @@ myoraenv_simple() {
     export TNS_ADMIN="${3}"
   fi
   export ORACLE_SID="${1}";
-  if ! (echo "${PATH}" | grep -q "/usr/local/bin")
-  then
-    export PATH="${PATH}:/usr/local/bin"
-  fi
   set_ora_home_env "${2}"
 }
 myoraenv() {
