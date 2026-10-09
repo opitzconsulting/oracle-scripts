@@ -1353,8 +1353,10 @@ crsstat(){
   (
     set_ora_home_env "${GV_GRID_HOME}" || return 1
     LV_COLS=$(tput cols)
-    LV_MAX_NAME_LEN=$(crsctl status resource -t | grep -v -e "^[[:space:]]" -e "^--" -e "^Local Resources" -e "^Cluster Resources" -e "^Name " | wc -L)
-    crsctl status resource -v | awk -v v_line_len="${LV_COLS}" -v v_name_len="${LV_MAX_NAME_LEN}" -F= '
+
+    LV_CRS_OUTPUT="$(crsctl status resource -v)"
+    LV_MAX_NAME_LEN=$(echo "${LV_CRS_OUTPUT}" | awk -F= '/^NAME=/ && length($2) > v_max { v_max = length($2) } END { print v_max + 0 }')
+    echo "${LV_CRS_OUTPUT}" | awk -v v_line_len="${LV_COLS}" -v v_name_len="${LV_MAX_NAME_LEN}" -F= '
       BEGIN {
         v_crt="\033[00;31m";
         v_wrn="\033[01;33m";
