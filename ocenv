@@ -2253,7 +2253,6 @@ SELECT 'x' FROM dual"
   if ! LV_ENV_VAR_CMDS="$(set -o pipefail; exec_sql_data "${LV_ENV_VAR_QUERY}" 2>/dev/null | grep "^REALOUTPUT::" | sed 's/^REALOUTPUT:://g')"
   then
     export GV_INSTANCE_STATUS=IDLE
-    unset GV_INSTANCE_STARTUP
   fi
 
   if [[ -n "${LV_ENV_VAR_CMDS}" ]]
@@ -2276,12 +2275,6 @@ SELECT 'x' FROM dual"
       export GV_INSTANCE_DRC_LOG="${LV_DIAG_DRC}"
       export GV_INSTANCE_DIAGNOSTIC_DEST="${GV_INSTANCE_DIAGNOSTIC_DEST}/diag/${LV_ADR_INST_TYPE}/${GV_DB_UNIQUE_NAME_LC}/${ORACLE_SID}"
     fi
-  elif [[ ${LV_SQL_RET_CODE} -eq 1 ]]
-  then
-    export GV_INSTANCE_STATUS=IDLE
-    unset GV_INSTANCE_STARTUP
-  else
-    eval "$(echo "${LV_ENV_VAR_CMDS}" | grep '^export')"
   fi
 }
 print_pdb_listing() {
