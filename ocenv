@@ -1071,29 +1071,15 @@ sqlint() {
 }
 unalias sql 2>/dev/null
 sql() {
-  if [[ -n "${TWO_TASK}" ]]
-  then
-    local LV_TWO_TASK="${TWO_TASK}"
-    unset TWO_TASK
-  fi
-  sqlint "sqlplus" / as sysdba "$@"
-  if [[ -n "${LV_TWO_TASK}" ]]
-  then
-    export TWO_TASK="${LV_TWO_TASK}"
-  fi
+  (
+    sqlint "sqlplus" / as sysdba "$@"
+  )
 }
 unalias sqlcl 2>/dev/null
 sqlcl() {
-  if [[ -n "${TWO_TASK}" ]]
-  then
-    local LV_TWO_TASK="${TWO_TASK}"
-    unset TWO_TASK
-  fi
-  sqlint "sqlcl" / as sysdba "$@"
-  if [[ -n "${LV_TWO_TASK}" ]]
-  then
-    export TWO_TASK="${LV_TWO_TASK}"
-  fi
+  (
+    sqlint "sqlcl" / as sysdba "$@"
+  )
 }
 pdbsqlint() {
   local LV_PDB_NAME LV_BINARY
@@ -1134,20 +1120,11 @@ pdbsqlint() {
     LV_PDB_NAME="${1}"
     shift
   fi
-  if [[ -n "${TWO_TASK}" ]]
-  then
-    local LV_TWO_TASK="${TWO_TASK}"
-    unset TWO_TASK
-  fi
-  export TWO_TASK="(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)(PROGRAM=oracle)(ARGS='(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)))'))(CONNECT_DATA=(SERVICE_NAME=${LV_PDB_NAME})))"
+  (
+    export TWO_TASK="(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)(PROGRAM=oracle)(ARGS='(DESCRIPTION=(ADDRESS=(PROTOCOL=BEQ)))'))(CONNECT_DATA=(SERVICE_NAME=${LV_PDB_NAME})))"
 
-  sqlint "${LV_BINARY}" "$@"
-
-  unset TWO_TASK
-  if [[ -n "${LV_TWO_TASK}" ]]
-  then
-    export TWO_TASK="${LV_TWO_TASK}"
-  fi
+    sqlint "${LV_BINARY}" "$@"
+  )
 }
 unalias pdbsql 2>/dev/null
 pdbsql() {
