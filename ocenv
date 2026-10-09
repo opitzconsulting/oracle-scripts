@@ -2408,7 +2408,7 @@ sta() {
   unset GV_PDB_LIST
   if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
   then
-    if [[ -n "${GV_DB_NAME}" || -n "${GV_DB_NAME}" ]]
+    if [[ -n "${GV_DB_NAME}" || -n "${GV_DB_UNIQUE_NAME}" ]]
     then
       echo "DB NAME             : ${GV_DB_NAME}"
       echo "DB UNIQUE NAME      : ${GV_DB_UNIQUE_NAME}"
