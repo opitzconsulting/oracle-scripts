@@ -2552,7 +2552,6 @@ list_homes() {
         LV_ORA_INVENTORY_LIST[${#LV_ORA_INVENTORY_LIST[@]}]="${LV_ORA_INVENTORY_ELEM}"
       fi
     done
-    # shellcheck disable=SC2086 # the variable "LV_ORA_INVENTORY" must not be quoted, it contains multiple filenames
     while read -r LV_DUMMY_HOME
     do
       local LV_ORA_HOME_NAME="${LV_DUMMY_HOME%=*}"
