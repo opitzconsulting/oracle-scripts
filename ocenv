@@ -2185,7 +2185,8 @@ get_sid_info() {
 WHENEVER SQLERROR CONTINUE;
 SELECT 'REAL'||'OUTPUT::export GV_INSTANCE_STATUS=\"'||status||'\"' FROM v\$instance;
 SELECT 'REAL'||'OUTPUT::export GV_INSTANCE_STARTUP=\"'||TO_CHAR(startup_time, 'YYYY-MM-DD HH24:MI:SS')||'\"' FROM v\$instance;
-SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION=\"'||version||'\"' FROM v\$instance;"
+SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION=\"'||version||'\"' FROM v\$instance;
+SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION_FULL=\"'||version_full||'\"' FROM v\$instance;"
 
   if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
   then
