@@ -1219,9 +1219,12 @@ asmdu() {
 
   typeset LV_DG_LIST LV_LIST_SUBDIRS
   # Manage parameters
+
+  local LV_LSDG_OUTPUT
+  LV_LSDG_OUTPUT="$(asmcmd lsdg)"
   if [[ -z "${LV_BASEDIR%/}" ]]
   then # No directory provided, will check all the DG
-    LV_DG_LIST=$(asmcmd lsdg | grep -v State | awk '{print $NF}' | sed 's|/||' )
+    LV_DG_LIST=$(echo "${LV_LSDG_OUTPUT}" | grep -v State | awk '{print $NF}' | sed 's|/||' )
     LV_LIST_SUBDIRS="No" # Do not show the subdirectories details if no directory is specified
   else
     #
@@ -1232,7 +1235,7 @@ asmdu() {
   LV_DG_LIST="$(echo "${LV_DG_LIST}" | tr '\n' ' ')"
 
   # Show DG overview
-  asmcmd lsdg | sed 's|/$||' | awk -v DG_LIST="${LV_DG_LIST}" -v W="${LC_WARNING}" -v C="${LC_CRITICAL}" '
+  echo "${LV_LSDG_OUTPUT}" | sed 's|/$||' | awk -v DG_LIST="${LV_DG_LIST}" -v W="${LC_WARNING}" -v C="${LC_CRITICAL}" '
     BEGIN {
       COLOR_BEGIN = "\033[1;" ;
       COLOR_END = "\033[m" ;
