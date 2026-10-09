@@ -900,7 +900,8 @@ myoraenv() {
     return 1
   fi
 
-  local LV_ORACLE_SID LV_CRS_OUTPUT LV_ORACLE_HOME LV_TNS_ADMIN LV_DB_NAME LV_DB_UNIQUE_NAME
+  local LV_ORACLE_SID LV_CRS_OUTPUT LV_CRS_ENV LV_ORACLE_HOME LV_TNS_ADMIN LV_DB_NAME LV_DB_UNIQUE_NAME
+  local LV_VAR_ASSIGNMENT LV_VAR_NAME
 
   LV_ORACLE_SID="${1}";
   if [[ "${LV_ORACLE_SID}" == "${GV_ASM_SID}" ]]
@@ -1506,8 +1507,9 @@ edu() {
   IFS=$'\n'
   if [[ $# -eq 0 || ( $# -eq 1 && -d "$1" ) ]]
   then
-    local LV_DIR LV_PREFIX
-    LV_DIR="${PWD}"
+    local LV_DIR LV_PREFIX LV_ELEM
+    local -A LV_MOUNT_POINTS
+    LV_DIR="$(pwd -P)"
     if [[ $# -eq 1 ]]
     then
       LV_PREFIX="${1}/"
@@ -1618,7 +1620,8 @@ gdf() {
 }
 unalias vit 2>/dev/null
 vit() {
-  unset LV_FILE_ARR
+  local -a LV_FILE_ARR
+  local LV_FILE
   # widely unknown, this is a possible location
   if [[ -f "${HOME}/.tnsnames.ora" ]]
   then
@@ -1672,7 +1675,8 @@ vit() {
 }
 unalias vil 2>/dev/null
 vil() {
-  unset LV_FILE_ARR
+  local -a LV_FILE_ARR
+  local LV_FILE
   if [[ -f "${HOME}/.listener.ora" ]]
   then
     LV_FILE_ARR[${#LV_FILE_ARR[@]}]="${HOME}/.listener.ora"
@@ -1934,7 +1938,7 @@ bkup_api_last_job () {
 #         will return "1" and write "-1" to stdout
 ################################################################################
 in_list_index() {
-  local LV_SEARCH LV_INDEX=0
+  local LV_SEARCH LV_INDEX=0 LV_ELEM
   LV_SEARCH="$1"
   shift
   for LV_ELEM in "$@"
@@ -2069,7 +2073,7 @@ exec_asm_sql_data() {
 get_lsnr_tracefile(){
   local LV_LSNR_NAME="$1"
   [[ -z "${LV_LSNR_NAME}" ]] && LV_LSNR_NAME=LISTENER
-  local LV_LSNR_ORA_HOMES_STRING LV_LSNR_ORA_HOME
+  local LV_LSNR_ORA_HOMES_STRING LV_LSNR_ORA_HOME LV_HOME
   declare -a LV_LSNR_ORA_HOMES
 
   # shellcheck disable=2009 # no pgrep on AIX
@@ -2140,6 +2144,7 @@ vilsnr(){
   fi
 }
 fill_pdb_details_list () {
+  local LV_PDB_ELEM
   if [[ "${GV_DB_VERSION:0:6}" == "12.1.0" ]]
   then
     local LV_QUERY="SELECT name ||'|'|| open_mode ||'|'|| restricted ||'|'|| TO_CHAR(open_time, 'YYYY-MM-DD HH24:MI:SS') ||'|'|| 'N/A' FROM v\$pdbs WHERE name <> 'PDB\$SEED' ORDER BY name"
@@ -2302,6 +2307,7 @@ SELECT 'x' FROM dual"
   fi
 }
 print_pdb_listing() {
+  local LV_PDB_DETAIL
   printf "   %-15s %-10s %-10s %-19s %-10s\n" "PDB NAME" "STATUS" "RESTRICTED" "OPEN TIME" "LOCAL UNDO"
   printf "   %-15s %-10s %-10s %-19s %-10s\n" "---------------" "----------" "----------" "-------------------" "----------"
   for LV_PDB_DETAIL in "${GV_PDB_LIST_DETAILS[@]}"
@@ -2434,7 +2440,7 @@ generate_alias_for_home() {
   alias ${LV_ORA_HOME_NAME}="clroraenv; set_ora_home_env '${LV_ORA_HOME_PATH}'; export ORACLE_SID='${LV_ORA_HOME_NAME}'"
 }
 generate_alias_for_dbuniquename() {
-  local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC
+  local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC LV_SID
   LV_DB_UNIQUE_NAME="$1"
   LV_DB_UNIQUE_NAME_LC="$(echo "${LV_DB_UNIQUE_NAME}" | to_lower)"
   LV_SID="$2"
@@ -2491,6 +2497,7 @@ get_oracle_home_owner() {
   fi
 }
 list_homes() {
+  local LV_ORA_INSTLOC_ELEM LV_DUMMY_HOME LV_ORA_INVENTORY_ELEM
   declare -a LV_ORA_INSTLOC_LIST
   while read -r LV_ORA_INSTLOC_ELEM
   do
@@ -2501,7 +2508,7 @@ list_homes() {
   done <<< "$( ( awk -F: '/^[^#]*:[^#]+:/{printf("%s/oraInst.loc\n", $2)}' /etc/oratab 2>/dev/null; awk -F: '/[^[:space:]]/{printf("%s/oraInst.loc\n", $1)}' /etc/oragchomelist 2>/dev/null; awk -F= '/crs_home/{printf("%s/oraInst.loc\n", $2)}' /etc/oracle/olr.loc 2>/dev/null; ${GV_LS_CMD} -1 /etc/oraInst.loc 2>/dev/null) | sort -u )"
   if [[ "${#LV_ORA_INSTLOC_LIST[@]}" -gt 0 ]]
   then
-    local LV_ORA_INVENTORY_LIST
+    local LV_ORA_INVENTORY_LIST LV_INSTLOC_ELEM
     for LV_INSTLOC_ELEM in "${LV_ORA_INSTLOC_LIST[@]}"
     do
       LV_ORA_INVENTORY_ELEM="$(awk -F= '/inventory_loc/{printf("%s/ContentsXML/inventory.xml\n", $2)}' "${LV_INSTLOC_ELEM}" 2>/dev/null | sort -u)"
@@ -2595,14 +2602,14 @@ gather_dbaascli_backup_config() {
   fi
 }
 list_sids() {
-  local LV_IS_RAC
+  local LV_IS_RAC LV_PROC_LIST
   unset GV_DB_SID_LIST
   LV_IS_RAC=$(is_rac && echo TRUE || echo FALSE);
 
   ## ASM Instance from Grid Infrastructure
   if [[ -n "${GV_GRID_HOME}" ]]
   then
-    local LV_PROC LV_ASM_SID
+    local LV_PROC
     if [[ -n "${GV_ASM_SID}" ]]
     then
       ## IMPORTANT: The "\\" in the awk line-filter escapes the "+" at the beginning of the ASM SID
@@ -2639,7 +2646,7 @@ list_sids() {
   ## DB Instances from Grid Infrastructure
   if [[ -n "${GV_GRID_HOME}" ]]
   then
-    typeset LV_DB_RESOURCE_LIST
+    local LV_DB_RESOURCE_LIST LV_DB_RESOURCE_NAME_LIST
     LV_DB_RESOURCE_LIST=$(crsctl_stat_res "ora.database.type" "NAME,ACL,DB_UNIQUE_NAME,ORACLE_HOME,USR_ORA_ENV,GEN_USR_ORA_INST_NAME" | awk -F= '
       BEGIN{
         v_prefix="";
@@ -2656,6 +2663,7 @@ list_sids() {
       }' | sort -u
     )
     LV_DB_RESOURCE_NAME_LIST=$(echo "${LV_DB_RESOURCE_LIST}" | awk -F= '/:NAME=/{print $2}')
+    local LV_RES
     for LV_RES in ${LV_DB_RESOURCE_NAME_LIST}
     do
       typeset LV_ENV_VARS
@@ -2821,7 +2829,7 @@ list_sids() {
   done
 }
 list_listener() {
-  local LV_ORA_LSNR_HOME LV_ORA_LSNR_USER LV_COMMENT LV_LSNR_PS_INFO
+  local LV_ORA_LSNR_HOME LV_ORA_LSNR_USER LV_COMMENT LV_LSNR_PS_INFO LV_ORA_LSNR_LIST LV_ORA_LSNR_NAME
   while read -r LV_LSNR_PS_INFO
   do
     if [[ -n "${LV_LSNR_PS_INFO}" ]]
@@ -2855,9 +2863,7 @@ list_listener() {
       continue
     fi
 
-    typeset LV_ORATAB
-    LV_ORATAB="$(grep "^${LV_ORA_LSNR_NAME}:" /etc/oratab 2>/dev/null)"
-    LV_ORA_LSNR_HOME="$(echo "${LV_ORATAB}" | cut -d: -f2)"
+    local LV_ORATAB LV_TMP LV_TYPE
     LV_ORA_LSNR_USER="$(mystat "${LV_ORA_LSNR_HOME}")"
 
     local LV_COMMENT="(oratab,${GV_T_RED}down${GV_CCLR})"
