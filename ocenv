@@ -2026,6 +2026,8 @@ exec_sql_data() {
 # Output will contain only resulting data, without header.
 ################################################################################
 exec_on_all_sids() {
+  local LV_EXPAND_ALIASES LV_SID
+  LV_EXPAND_ALIASES="$(shopt -p expand_aliases)"
   shopt -s expand_aliases
   for LV_SID in $(get_running_sids)
   do
@@ -2033,7 +2035,7 @@ exec_on_all_sids() {
     eval "${LV_SID}" >/dev/null
     exec_sql_data "$1"
   done
-  shopt -u expand_aliases
+  eval "${LV_EXPAND_ALIASES}"
 }
 ################################################################################
 # Execute an SQL statement against the ASM-instance.
