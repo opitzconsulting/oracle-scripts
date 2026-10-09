@@ -914,9 +914,17 @@ myoraenv() {
 
     if [[ -n "${LV_ORACLE_HOME}" ]]
     then
-      LV_TNS_ADMIN=$(echo "${LV_CRS_OUTPUT}" | grep "^USR_ORA_ENV=TNS_ADMIN=" | cut -d"=" -f3)
       LV_DB_NAME=$(echo "${LV_CRS_OUTPUT}" | grep "^USR_ORA_DB_NAME=" | cut -d"=" -f2)
       LV_DB_UNIQUE_NAME=$(echo "${LV_CRS_OUTPUT}" | grep "^DB_UNIQUE_NAME=" | cut -d"=" -f2)
+      ## Split attribute USR_ORA_ENV into one "NAME=VALUE" assignment per line.
+      ## Assignments are separated by blanks.
+      LV_CRS_ENV="$(echo "${LV_CRS_OUTPUT}" | awk '
+        sub(/^USR_ORA_ENV=/, "") {
+          gsub(/ [A-Za-z_][A-Za-z0-9_]*=/, "\n&");
+          gsub(/\n /, "\n");
+          if ($0 != "") print;
+        }')"
+      LV_TNS_ADMIN="$(echo "${LV_CRS_ENV}" | awk '/^TNS_ADMIN=/{ print substr($0, 11) }')"
     fi
   fi
   if [[ -z "${LV_ORACLE_HOME}" ]]
@@ -929,20 +937,19 @@ myoraenv() {
     return 1
   fi
   myoraenv_simple "${LV_ORACLE_SID}" "${LV_ORACLE_HOME}" "${LV_TNS_ADMIN}"
-  if [[ -n "${GV_GRID_HOME}" ]]
-  then
-    ## Read environment variables from GridInfrastructure ressource configuration
-    while read -r LV_VAR_ASSIGNMENT
-    do
-      ## Make sure, that the variable actually contains something that can plausibly be a variable assignment
-      if [[ "${LV_VAR_ASSIGNMENT}" =~ .+= ]]
-      then
-        local LV_VAR_NAME="${LV_VAR_ASSIGNMENT%=*}"
-        eval "export ${LV_VAR_ASSIGNMENT}"
-        add_env_specific_var "${LV_VAR_NAME}"
-      fi
-    done <<< "$("${LV_ORACLE_HOME}"/bin/srvctl getenv database -db "${LV_DB_UNIQUE_NAME}" | grep "=")"
-  fi
+
+  ## Export environment variables from the Grid Infrastructure resource
+  ## attribute USR_ORA_ENV (same content as "srvctl getenv database")
+  while read -r LV_VAR_ASSIGNMENT
+  do
+    if [[ "${LV_VAR_ASSIGNMENT}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]
+    then
+      LV_VAR_NAME="${LV_VAR_ASSIGNMENT%%=*}"
+      # shellcheck disable=SC2163
+      export "${LV_VAR_ASSIGNMENT}"
+      add_env_specific_var "${LV_VAR_NAME}"
+    fi
+  done <<< "${LV_CRS_ENV}"
 
   if [[ -n "${LV_DB_NAME}" ]]
   then
