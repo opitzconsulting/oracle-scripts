@@ -921,7 +921,7 @@ myoraenv() {
   fi
   if [[ -z "${LV_ORACLE_HOME}" ]]
   then
-    LV_ORACLE_HOME=$(grep "^${LV_ORACLE_SID}:" /etc/oratab | cut -d":" -f2)
+    LV_ORACLE_HOME=$(grep -m1 "^${LV_ORACLE_SID}:" /etc/oratab 2>/dev/null | cut -d":" -f2)
   fi
   if [[ -z "${LV_ORACLE_HOME}" ]]
   then
@@ -2761,14 +2761,16 @@ list_sids() {
     LV_SID="$(echo "${LV_PROC_ARGS}" | cut -d_ -f3-)"
     if ! in_list "${LV_SID}" "${GV_ALIAS_LIST[@]}" && [[ -n "${LV_PROC_USER}" ]]
     then
-      local LV_SID_LC LV_ORATAB LV_ORA_HOME
-      LV_SID_LC="$(echo "${LV_SID}" | to_lower)"
-      LV_ORATAB="$(grep "^${LV_SID}:" /etc/oratab 2>/dev/null)"
-      LV_ORA_HOME="$(echo "${LV_ORATAB}" | cut -d: -f2)"
+      local LV_SID_LC LV_ORATAB LV_ORA_HOME LV_TMP
+      LV_SID_LC="${LV_SID,,}"
+      LV_ORATAB="$(grep -m1 "^${LV_SID}:" /etc/oratab 2>/dev/null)"
+      LV_TMP="${LV_ORATAB#*:}"
+      LV_ORA_HOME="${LV_TMP%%:*}"
       if [[ "${LV_IS_RAC}" == "TRUE" && -z "${LV_ORA_HOME}" ]]
       then
-        LV_ORATAB="$(grep "^${LV_SID%?}:" /etc/oratab)"
-        LV_ORA_HOME="$(echo "${LV_ORATAB}" | cut -d: -f2)"
+        LV_ORATAB="$(grep -m1 "^${LV_SID%?}:" /etc/oratab 2>/dev/null)"
+        LV_TMP="${LV_ORATAB#*:}"
+        LV_ORA_HOME="${LV_TMP%%:*}"
       fi
       if [[ "${LV_SID}" != "-MGMTDB" ]]
       then
@@ -2798,9 +2800,10 @@ list_sids() {
       continue
     fi
 
-    typeset LV_ORATAB LV_ORA_HOME LV_HOME_OWNER
-    LV_ORATAB="$(grep "^${LV_SID}:" /etc/oratab 2>/dev/null)"
-    LV_ORA_HOME="$(echo "${LV_ORATAB}" | cut -d: -f2)"
+    typeset LV_ORATAB LV_ORA_HOME LV_HOME_OWNER LV_TMP
+    LV_ORATAB="$(grep -m1 "^${LV_SID}:" /etc/oratab 2>/dev/null)"
+    LV_TMP="${LV_ORATAB#*:}"
+    LV_ORA_HOME="${LV_TMP%%:*}"
     LV_HOME_OWNER="$(mystat "${LV_ORA_HOME}")"
 
     if [[ -n "${GV_GRID_HOME}" ]]
@@ -2883,6 +2886,9 @@ list_listener() {
     fi
 
     local LV_ORATAB LV_TMP LV_TYPE
+    LV_ORATAB="$(grep -m1 "^${LV_ORA_LSNR_NAME}:" /etc/oratab 2>/dev/null)"
+    LV_TMP="${LV_ORATAB#*:}"
+    LV_ORA_LSNR_HOME="${LV_TMP%%:*}"
     LV_ORA_LSNR_USER="$(mystat "${LV_ORA_LSNR_HOME}")"
 
     local LV_COMMENT="(oratab,${GV_T_RED}down${GV_CCLR})"
