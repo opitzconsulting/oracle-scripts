@@ -549,7 +549,6 @@ mkdir -p "${GV_SQL_DIR}"
 cat > "${GV_SQL_DIR}/login.sql" <<-"EOT"
 SET FEEDBACK   OFF
 SET TERMOUT    OFF
-SET TERMOUT    OFF
 SET PAGESIZE    50
 SET LINESIZE   200
 
