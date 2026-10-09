@@ -962,7 +962,7 @@ myoraenv() {
       export ORACLE_UNQNAME="${LV_DB_UNIQUE_NAME}"
     fi
     GV_DB_UNIQUE_NAME="${LV_DB_UNIQUE_NAME}"
-    GV_DB_UNIQUE_NAME_LC="$(echo "${GV_DB_UNIQUE_NAME}" | to_lower)"
+    GV_DB_UNIQUE_NAME_LC="${GV_DB_UNIQUE_NAME,,}"
   fi
   ## Check if DBAASCLI exists, if so start background job to gather configuration
   gather_dbaascli_backup_config "${GV_DB_NAME}" "${ORACLE_SID}"
@@ -1749,7 +1749,7 @@ grplogs() {
   fi
   if [[ "${LV_MATCH_CASEINSENSITIVE}" == "yes" ]]
   then
-    LV_REGEXP=$(echo "$1" | to_lower)
+    LV_REGEXP="${1,,}"
   else
     LV_REGEXP="$1"
   fi
@@ -2092,7 +2092,7 @@ get_lsnr_tracefile(){
     return 1
   fi
   local LV_LSNR_NAME_LOWER
-  LV_LSNR_NAME_LOWER="$(echo "${LV_LSNR_NAME}" | to_lower)"
+  LV_LSNR_NAME_LOWER="${LV_LSNR_NAME,,}"
   local LV_LSNR_STATUS
   if LV_LSNR_STATUS="$(set_ora_home_env "${LV_LSNR_ORA_HOME}"; "${ORACLE_HOME}/bin/lsnrctl" status "${LV_LSNR_NAME}")"
   then
@@ -2138,7 +2138,7 @@ fill_pdb_details_list () {
     while read -r LV_PDB_ELEM
     do
       GV_PDB_LIST_DETAILS[${#GV_PDB_LIST_DETAILS[@]}]="${LV_PDB_ELEM}"
-      GV_PDB_LIST[${#GV_PDB_LIST[@]}]=$(echo "${LV_PDB_ELEM}" | cut -d"|" -f1)
+      GV_PDB_LIST[${#GV_PDB_LIST[@]}]="${LV_PDB_ELEM%%|*}"
     done <<< "$(exec_sql_data "${LV_QUERY}")"
   fi
 }
@@ -2178,7 +2178,7 @@ get_sid_info() {
   unset GV_DB_VERSION         2>/dev/null
   unset GV_DB_VERSION_FULL    2>/dev/null
   unset GV_IS_CDB             2>/dev/null
-  GV_ORACLE_SID_LC="$(echo "${ORACLE_SID}" | to_lower)"
+  GV_ORACLE_SID_LC="${ORACLE_SID,,}"
   export GV_ORACLE_SID_LC
 
   LV_ENV_VAR_QUERY="SET LINES 2000 PAGES 0 HEAD OFF FEEDBACK OFF
@@ -2188,14 +2188,14 @@ SELECT 'REAL'||'OUTPUT::export GV_INSTANCE_STARTUP=\"'||TO_CHAR(startup_time, 'Y
 SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION=\"'||version||'\"' FROM v\$instance;
 SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION_FULL=\"'||version_full||'\"' FROM v\$instance;"
 
-  if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
+  if [[ "${ORACLE_SID:0:1}" != "+" ]]
   then
     LV_ADR_INST_TYPE=rdbms
   else
     LV_ADR_INST_TYPE=asm
   fi
 
-  if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
+  if [[ "${ORACLE_SID:0:1}" != "+" ]]
   then
     LV_ENV_VAR_QUERY="${LV_ENV_VAR_QUERY}
 SET SERVEROUTPUT ON
@@ -2233,7 +2233,7 @@ SELECT CASE
          ELSE 'REAL'||'OUTPUT::export GV_INSTANCE_STATUS=\"'||vi.status||' ('||vd.open_mode||')\"'
        END
 FROM v\$instance vi, v\$database vd;"
-  if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
+  if [[ "${ORACLE_SID:0:1}" != "+" ]]
   then
     LV_ENV_VAR_QUERY="${LV_ENV_VAR_QUERY}
 SELECT 'REAL'||'OUTPUT::export GV_DB_NAME='||name FROM v\$database;
@@ -2261,7 +2261,7 @@ SELECT 'x' FROM dual"
     eval "$(echo "${LV_ENV_VAR_CMDS}" | grep '^export')"
     check_compatible_param_value
     # shellcheck disable=2153
-    GV_DB_UNIQUE_NAME_LC="$(echo "${GV_DB_UNIQUE_NAME}" | to_lower)"
+    GV_DB_UNIQUE_NAME_LC="${GV_DB_UNIQUE_NAME,,}"
     export GV_DB_UNIQUE_NAME_LC
     local LV_BDUMP_ALERT="${GV_INSTANCE_BDUMP_DEST}/alert_${ORACLE_SID}.log"
     local LV_BDUMP_DRC="${GV_INSTANCE_BDUMP_DEST}/drc${ORACLE_SID}.log"
@@ -2414,7 +2414,7 @@ sta() {
   fi
   echo "COMPATIBLE PARAMETER: ${GV_COMPAT_COLOR}${GV_DB_COMPATIBLE}${GV_CCLR}${GV_COMPAT_HINT}"
   unset GV_PDB_LIST
-  if [[ "$(echo "${ORACLE_SID}" | cut -b1)" != "+" ]]
+  if [[ "${ORACLE_SID:0:1}" != "+" ]]
   then
     if [[ -n "${GV_DB_NAME}" || -n "${GV_DB_UNIQUE_NAME}" ]]
     then
@@ -2456,7 +2456,7 @@ generate_alias_for_home() {
 generate_alias_for_dbuniquename() {
   local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC LV_SID
   LV_DB_UNIQUE_NAME="$1"
-  LV_DB_UNIQUE_NAME_LC="$(echo "${LV_DB_UNIQUE_NAME}" | to_lower)"
+  LV_DB_UNIQUE_NAME_LC="${LV_DB_UNIQUE_NAME,,}"
   LV_SID="$2"
   if [[ -z "${LV_DB_UNIQUE_NAME}" || -z "${LV_SID}" ]]
   then
@@ -2481,6 +2481,7 @@ generate_alias_for_sid() {
   LV_SID="$1"
   LV_ORA_HOME="$2"
   LV_TNS_ADMIN="$3"
+  LV_SID_LC="${LV_SID,,}"
   if [[ -z "${LV_SID}" || -z "${LV_ORA_HOME}" ]]
   then
     echo "generate_alias_for_sid: First two parameters are required." 1>&2
@@ -2656,9 +2657,9 @@ list_sids() {
         unalias "${GV_ASM_SID}"
       fi
       local LV_PROC_USER LV_PROC_ARGS LV_TYPE LV_COMMENT
-      LV_PROC_USER="$(echo "${LV_PROC}" | cut -d, -f1)"
-      LV_PROC_ARGS="$(echo "${LV_PROC}" | cut -d, -f2)"
-      LV_TYPE="${LV_PROC_ARGS:0:3}"
+      LV_PROC_USER="${LV_PROC%%,*}"
+      LV_PROC_ARGS="${LV_PROC#*,}"
+      LV_TYPE="${LV_PROC_ARGS%%_*}"
       if [[ -z "${LV_PROC_USER}" ]]
       then
         LV_COMMENT="(crs,${GV_T_RED}down${GV_CCLR})"
@@ -2753,15 +2754,16 @@ list_sids() {
   for LV_PROC in ${LV_PROC_LIST}
   do
     local LV_PROC_USER LV_PROC_ARGS LV_TYPE LV_COMMENT LV_SID
-    LV_PROC_USER="$(echo "${LV_PROC}" | cut -d, -f1)"
-    LV_PROC_ARGS="$(echo "${LV_PROC}" | cut -d, -f2)"
-    LV_TYPE="$(echo "${LV_PROC_ARGS}" | cut -d_ -f1)"
+    LV_PROC_USER="${LV_PROC%%,*}"
+    LV_PROC_ARGS="${LV_PROC#*,}"
+    LV_TYPE="${LV_PROC_ARGS%%_*}"
     LV_COMMENT="(${GV_T_GREEN}up${GV_CCLR})"
     if [[ "${LV_TYPE}" == "ora" ]]
     then
       LV_TYPE="db"
     fi
-    LV_SID="$(echo "${LV_PROC_ARGS}" | cut -d_ -f3-)"
+    LV_SID="${LV_PROC_ARGS#*_}"
+    LV_SID="${LV_SID#*_}"
     if ! in_list "${LV_SID}" "${GV_ALIAS_LIST[@]}" && [[ -n "${LV_PROC_USER}" ]]
     then
       local LV_SID_LC LV_ORATAB LV_ORA_HOME LV_TMP
@@ -3071,7 +3073,7 @@ unset ORACLE_HOME
 detect_grid_infrastructure_and_asm
 if [[ "${GV_TTY}" -eq 0 ]]
 then
-  wintitle "${USER}@$(hostname -s)"
+  wintitle "${USER}@${HOSTNAME%%.*}"
   show_env_version
   list_env
 fi
