@@ -3057,9 +3057,11 @@ list_env() {
   list_listener
   if in_list "${LV_ORACLE_SID}" "${GV_DB_SID_LIST[@]}"
   then
+    local LV_EXPAND_ALIASES
+    LV_EXPAND_ALIASES="$(shopt -p expand_aliases)"
     shopt -s expand_aliases
-    ${LV_ORACLE_SID}
-    shopt -u expand_aliases
+    eval "${LV_ORACLE_SID}"
+    eval "${LV_EXPAND_ALIASES}"
   elif [[ -n "${GV_DEFAULT_ENV_NAME}" ]]
   then
     if ! eval "${GV_DEFAULT_ENV_NAME}"
