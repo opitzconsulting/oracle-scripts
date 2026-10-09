@@ -1955,9 +1955,7 @@ in_list_index() {
 # Output: NONE
 ################################################################################
 in_list() {
-  local LV_INDEX
-  LV_INDEX="$(in_list_index "$@")"
-  return $?
+  in_list_index "$@" &>/dev/null
 }
 ################################################################################
 # Pipeline-function to convert stdin to lowercase
