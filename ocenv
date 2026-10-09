@@ -135,12 +135,15 @@ else
     GV_SCRIPT_DIR="$(dirname "${GV_SOURCED_SCRIPT}")"
     echo "export GV_SCRIPT_DIR=\"${GV_SCRIPT_DIR}\"" > "${HOME}/.ocenvrc"
   else
-    echo "Script base directory cannot be determined. Please configure by creating"
-    echo "the file \"\${HOME}/.ocenvrc\" containing just the following line:"
-    echo
-    echo "export GV_SCRIPT_DIR=\"/path/where/your/ocenv/file/is/located/filename\""
-    echo
-    echo "In that directory this script will create subdirectories (bin and sql)"
+    if [[ "${GV_TTY}" -eq 0 ]]
+    then
+      echo "Script base directory cannot be determined. Please configure by creating"
+      echo "the file \"\${HOME}/.ocenvrc\" containing just the following line:"
+      echo
+      echo "export GV_SCRIPT_DIR=\"/path/where/your/ocenv/file/is/located/filename\""
+      echo
+      echo "In that directory this script will create subdirectories (bin and sql)"
+    fi
   fi
 fi
 
@@ -500,7 +503,7 @@ then
   fi
 fi
 
-if [[ -z "${GV_RLWRAP}" || ! -x "${GV_RLWRAP}" ]]
+if [[ "${GV_TTY}" -eq 0 && ( -z "${GV_RLWRAP}" || ! -x "${GV_RLWRAP}" ]]
 then
   if [[ -x "$(command which rlwrap 2>/dev/null)" ]]
   then
