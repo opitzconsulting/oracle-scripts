@@ -1999,11 +1999,6 @@ is_asm_running() {
 # Output will contain only resulting data, without header.
 ################################################################################
 exec_sql_data() {
-  if [[ -n "${TWO_TASK}" ]]
-  then
-    local LV_TWO_TASK="${TWO_TASK}"
-    unset TWO_TASK
-  fi
   if [[ -z "$1" ]]
   then
     echo "Method \"exec_sql_data\" needs one (non-empty) parameter. Abort" 1>&2
@@ -2013,19 +2008,18 @@ exec_sql_data() {
     echo "Database-instance \"${ORACLE_SID}\" is not running. Cannot execute query. Abort" 1>&2
     return 1
   else
-    "${ORACLE_HOME}/bin/sqlplus" -L -S "/ as sysdba" <<-EOT
-			SET LINES 2000 PAGES 0 FEEDBACK OFF VERIFY OFF
-			WHENEVER SQLERROR EXIT FAILURE;
-			${1};
-			EXIT;
-		EOT
+    (
+      unset TWO_TASK SQLPATH ORACLE_PATH
+      "${ORACLE_HOME}/bin/sqlplus" -L -S "/ as sysdba" <<-EOT
+				SET LINES 2000 PAGES 0 FEEDBACK OFF VERIFY OFF
+				WHENEVER SQLERROR EXIT FAILURE;
+				${1};
+				EXIT;
+			EOT
+    )
     local LV_RET_CODE=$?
   fi
-  if [[ -n "${LV_TWO_TASK}" ]]
-  then
-    export TWO_TASK="${LV_TWO_TASK}"
-  fi
-  return ${LV_RET_CODE}
+  return "${LV_RET_CODE}"
 }
 ################################################################################
 # Execute an SQL statement against all running instances
