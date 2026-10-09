@@ -2270,13 +2270,11 @@ SELECT 'REAL'||'OUTPUT::export GV_DB_NAME=+ASM' FROM dual;"
   LV_ENV_VAR_QUERY="${LV_ENV_VAR_QUERY}
 SELECT 'x' FROM dual"
 
-  set -o pipefail
-  if ! LV_ENV_VAR_CMDS="$(exec_sql_data "${LV_ENV_VAR_QUERY}" 2>/dev/null | grep "^REALOUTPUT::" | sed 's/^REALOUTPUT:://g')"
+  if ! LV_ENV_VAR_CMDS="$(set -o pipefail; exec_sql_data "${LV_ENV_VAR_QUERY}" 2>/dev/null | grep "^REALOUTPUT::" | sed 's/^REALOUTPUT:://g')"
   then
     export GV_INSTANCE_STATUS=IDLE
     unset GV_INSTANCE_STARTUP
   fi
-  set +o pipefail
 
   if [[ -n "${LV_ENV_VAR_CMDS}" ]]
   then
