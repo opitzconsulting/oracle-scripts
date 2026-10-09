@@ -2685,6 +2685,7 @@ list_sids() {
         v_prefix="";
       }
       /^NAME=/{
+        print "";
         v_prefix=$2;
       }
       /^$/{
