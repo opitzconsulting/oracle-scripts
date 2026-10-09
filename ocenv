@@ -1657,9 +1657,7 @@ vit() {
   then
     vi "${LV_FILE_ARR[@]}"
   else
-    local PS3_SAVE="${PS3}"
-    PS3="Bitte zu editierende tnsnames.ora auswaehlen (CTRL-C um abzubrechen): "
-    export PS3
+    local PS3="Select tnsnames.ora to edit (CTRL-C to cancel): "
     select LV_FILE in "${LV_FILE_ARR[@]}"
     do
       if [[ -n "${LV_FILE}" ]]
@@ -1668,10 +1666,7 @@ vit() {
         break;
       fi
     done
-    PS3="${PS3_SAVE}"
-    export PS3
   fi
-  unset LV_FILE_ARR
 }
 unalias vil 2>/dev/null
 vil() {
@@ -1710,9 +1705,7 @@ vil() {
   then
     vi "${LV_FILE_ARR[@]}"
   else
-    local PS3_SAVE="${PS3}"
-    PS3="Bitte zu editierende listener.ora auswaehlen (CTRL-C um abzubrechen): "
-    export PS3
+    local PS3="Select listener.ora to edit (CTRL-C to cancel): "
     select LV_FILE in "${LV_FILE_ARR[@]}"
     do
       if [[ -n "${LV_FILE}" ]]
@@ -1721,10 +1714,7 @@ vil() {
         break;
       fi
     done
-    PS3="${PS3_SAVE}"
-    export PS3
   fi
-  unset LV_FILE_ARR
 }
 hugepageinfo() {
   awk '
@@ -2092,9 +2082,7 @@ get_lsnr_tracefile(){
   then
     LV_LSNR_ORA_HOME="${LV_LSNR_ORA_HOMES[0]}"
   else
-    local LV_PS3_SAVE="${PS3}"
-    PS3="Bitte zu verwendendes Listener ORACLE_HOME auswaehlen (CTRL-C um abzubrechen): "
-    export PS3
+    local PS3="Select ORACLE_HOME of the listener (CTRL-C to cancel): "
     select LV_HOME in "${LV_LSNR_ORA_HOMES[@]}"
     do
       if [[ -n "${LV_HOME}" ]]
@@ -2103,8 +2091,6 @@ get_lsnr_tracefile(){
         break;
       fi
     done
-    PS3="${LV_PS3_SAVE}"
-    export PS3
   fi
   if [[ -z "${LV_LSNR_ORA_HOME}" ]]
   then
