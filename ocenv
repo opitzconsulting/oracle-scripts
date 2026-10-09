@@ -2191,6 +2191,8 @@ get_sid_info() {
   unset GV_DB_FLASHBACK_ON    2>/dev/null
   unset GV_DB_COMPATIBLE      2>/dev/null
   unset GV_DB_VERSION         2>/dev/null
+  unset GV_DB_VERSION_FULL    2>/dev/null
+  unset GV_IS_CDB             2>/dev/null
   GV_ORACLE_SID_LC="$(echo "${ORACLE_SID}" | to_lower)"
   export GV_ORACLE_SID_LC
 
