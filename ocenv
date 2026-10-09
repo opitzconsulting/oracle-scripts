@@ -743,6 +743,7 @@ clroraenv() {
   unset GV_INSTANCE_STATUS
   unset GV_IS_CDB
   unset GV_ORACLE_SID_LC
+  local LV_VAR_NAME
   for LV_VAR_NAME in "${GV_ENV_SPECIFIC_VARS[@]}"
   do
     unset "${LV_VAR_NAME}"
@@ -754,7 +755,20 @@ clroraenv() {
   unset ORACLE_SID
   unset GV_PDB_LIST
   unset TNS_ADMIN
+  unset ORACLE_UNQNAME
   export PATH="${GC_ORIGINAL_PATH_PRE_ENVLOAD}"
+  if [[ -n "${GC_ORIGINAL_LIBPATH_PRE_ENVLOAD}" ]]
+  then
+    export LIBPATH="${GC_ORIGINAL_LIBPATH_PRE_ENVLOAD}"
+  else
+    unset LIBPATH
+  fi
+  if [[ -n "${GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD}" ]]
+  then
+    export LD_LIBRARY_PATH="${GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD}"
+  else
+    unset LD_LIBRARY_PATH
+  fi
 }
 add_env_specific_var() {
   if [[ -n "${1}" ]]
