@@ -2970,18 +2970,18 @@ update_autoupgrade() {
   fi
 }
 update_ocenv() {
-  local RET_CODE
   read_proxy
-  RET_CODE=$?
 
-  if [[ "${RET_CODE}" -eq 0 ]]
+  if curl -f -L https://raw.githubusercontent.com/opitzconsulting/oracle-scripts/main/ocenv > "${GV_SOURCED_SCRIPT}.tmp" \
+     && [[ "$(head -n1 "${GV_SOURCED_SCRIPT}.tmp")" == "$(head -n1 "${GV_SOURCED_SCRIPT}")" ]]
   then
-    if curl https://raw.githubusercontent.com/opitzconsulting/oracle-scripts/main/ocenv > "${GV_SOURCED_SCRIPT}.tmp"
-    then
-      mv "${GV_SOURCED_SCRIPT}.tmp" "${GV_SOURCED_SCRIPT}"
-    fi
+    mv "${GV_SOURCED_SCRIPT}.tmp" "${GV_SOURCED_SCRIPT}"
+    distribute_env
+  else
+    echo "Download failed or file is not a valid ocenv script. Keeping current version." 1>&2
+    rm -f "${GV_SOURCED_SCRIPT}.tmp"
+    return 1
   fi
-  distribute_env
 }
 pull_ocenv_main() {
   update_ocenv
