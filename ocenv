@@ -1500,15 +1500,19 @@ edu() {
     LV_DIR="$(pwd -P)"
     if [[ $# -eq 1 ]]
     then
-      LV_PREFIX="${1}/"
-      LV_DIR="${1}"
+      LV_PREFIX="${1%/}/"
+      LV_DIR="$(cd "${1}" && pwd -P)"
     fi
-    local LV_ACT_FS
-    LV_ACT_FS="$(df -P "${LV_DIR}" | awk 'NR>1{print $NF}')"
+    ## A direct sub-element is on another filesystem only if it is a mount
+    ## point itself. Read all mount points once instead of calling "df" for
+    ## every element.
     while read -r LV_ELEM
     do
-      LV_ELEM_FS="$(df -P "${LV_DIR}/${LV_ELEM}" | awk 'NR>1{print $NF}')"
-      if [[ "${LV_ELEM_FS}" == "${LV_ACT_FS}" ]]
+      LV_MOUNT_POINTS["${LV_ELEM}"]=1
+    done <<< "$(df -P 2>/dev/null | awk 'NR>1{print $NF}')"
+    while read -r LV_ELEM
+    do
+      if [[ -n "${LV_ELEM}" && -z "${LV_MOUNT_POINTS["${LV_DIR%/}/${LV_ELEM}"]}" ]]
       then
         LV_FILEDIR_LIST[${#LV_FILEDIR_LIST[@]}]="${LV_PREFIX}${LV_ELEM}"
       fi
