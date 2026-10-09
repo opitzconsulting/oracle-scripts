@@ -2451,6 +2451,7 @@ generate_alias_for_home() {
   fi
   # shellcheck disable=2139,2086
   alias ${LV_ORA_HOME_NAME}="clroraenv; set_ora_home_env '${LV_ORA_HOME_PATH}'; export ORACLE_SID='${LV_ORA_HOME_NAME}'"
+  GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_ORA_HOME_NAME}"
 }
 generate_alias_for_dbuniquename() {
   local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC LV_SID
@@ -2469,8 +2470,10 @@ generate_alias_for_dbuniquename() {
   then
     # shellcheck disable=2139,2086
     alias ${LV_DB_UNIQUE_NAME}="clroraenv; myoraenv '${LV_SID}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_DB_UNIQUE_NAME}"
     # shellcheck disable=2139,2086
     alias ${LV_DB_UNIQUE_NAME_LC}="clroraenv; myoraenv '${LV_SID}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_DB_UNIQUE_NAME_LC}"
   fi
 }
 generate_alias_for_sid() {
@@ -2490,13 +2493,17 @@ generate_alias_for_sid() {
   then
     # shellcheck disable=2139,2086
     alias ${LV_SID}="clroraenv; myoraenv '${LV_SID}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
     # shellcheck disable=2139,2086
     alias ${LV_SID_LC}="clroraenv; myoraenv '${LV_SID}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID_LC}"
   else
     # shellcheck disable=2139,2086
     alias ${LV_SID}="clroraenv; myoraenv_simple '${LV_SID}' '${LV_ORA_HOME}' '${LV_TNS_ADMIN}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
     # shellcheck disable=2139,2086
     alias ${LV_SID_LC}="clroraenv; myoraenv_simple '${LV_SID}' '${LV_ORA_HOME}' '${LV_TNS_ADMIN}'; sta"
+    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID_LC}"
   fi
 }
 generate_alias_for_listener() {
@@ -2508,7 +2515,8 @@ generate_alias_for_listener() {
     return 1
   fi
   # shellcheck disable=2139,2086
-  alias ${LV_ORA_LSNR_NAME}="clroraenv; set_ora_home_env \"${LV_ORA_LSNR_HOME}\"; export ORACLE_SID=\"${LV_ORA_LSNR_NAME}\"; GV_INSTANCE_DIAGNOSTIC_DEST=\"$(dirname "$(get_lsnr_tracefile "${LV_ORA_LSNR_NAME}")")/..\""
+  alias ${LV_ORA_LSNR_NAME}="clroraenv; set_ora_home_env \"${LV_ORA_LSNR_HOME}\"; export ORACLE_SID=\"${LV_ORA_LSNR_NAME}\"; GV_INSTANCE_DIAGNOSTIC_DEST=\"\$(dirname \"\$(get_lsnr_tracefile \"${LV_ORA_LSNR_NAME}\")\")/..\""
+  GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_ORA_LSNR_NAME}"
 }
 get_oracle_home_owner() {
   local LV_ORACLE_HOME
@@ -2552,7 +2560,6 @@ list_homes() {
       if [[ -d "${LV_ORA_HOME_PATH}" ]]
       then
         generate_alias_for_home "${LV_ORA_HOME_NAME}" "${LV_ORA_HOME_PATH}"
-        GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_ORA_HOME_NAME}"
         printf "%-4s   %-10s   %-40s   %s\n"  "home" "$(get_oracle_home_owner "${LV_ORA_HOME_PATH}")" "${LV_ORA_HOME_NAME}" "${LV_ORA_HOME_PATH}"
         ## if this is the GRID_HOME, then activate this environment now
         if [[ -n "${GV_GRID_HOME}" && "${LV_ORA_HOME_PATH}" == "${GV_GRID_HOME}" ]]
@@ -2663,7 +2670,6 @@ list_sids() {
       ## color-constant definitions at top of script)
       printf "%-4s   %-10s   %-16s %-25s             %s\n"  "${LV_TYPE}" "${LV_PROC_USER}" "${GV_ASM_SID}" "${LV_COMMENT}" "${GV_GRID_HOME}"
       generate_alias_for_sid "${GV_ASM_SID}" "${GV_GRID_HOME}"
-      GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${GV_ASM_SID}"
     fi
   fi
   ## LV_PROC_LIST is generated before querying CRS, because it is used in both
@@ -2747,7 +2753,6 @@ list_sids() {
         generate_alias_for_sid "${LV_INST_NAME}" "${LV_ORA_HOME}" "${LV_TNS_ADMIN}"
         generate_alias_for_dbuniquename "${LV_DB_UNIQUE_NAME}" "${LV_INST_NAME}"
         GV_DB_SID_LIST[${#GV_DB_SID_LIST[@]}]="${LV_INST_NAME}"
-        GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_INST_NAME}"
       fi
     done
   fi
@@ -2787,7 +2792,6 @@ list_sids() {
         then
           generate_alias_for_sid "${LV_SID}" "${LV_ORA_HOME}"
           GV_DB_SID_LIST[${#GV_DB_SID_LIST[@]}]="${LV_SID}"
-          GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
         fi
       fi
     fi
@@ -2852,7 +2856,6 @@ list_sids() {
       then
         generate_alias_for_sid "${LV_SID}" "${LV_ORA_HOME}"
         GV_DB_SID_LIST[${#GV_DB_SID_LIST[@]}]="${LV_SID}"
-        GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
       fi
     fi
   done
@@ -2873,7 +2876,6 @@ list_listener() {
         continue
       fi
       generate_alias_for_listener "${LV_ORA_LSNR_NAME}" "${LV_ORA_LSNR_HOME}"
-      GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_ORA_LSNR_NAME}"
       printf "%-5s  %-10s   %-16s %-25s             %s\n"  "lsnr" "${LV_ORA_LSNR_USER}" "${LV_ORA_LSNR_NAME}" "${LV_COMMENT}" "${LV_ORA_LSNR_HOME}"
     fi
   done <<< "$(
@@ -2909,11 +2911,7 @@ list_listener() {
     fi
     ## Format-width for "COMMENT"-column adjusted for 12 (8+4) invisible format characters (see top of script)
     printf "%-5s  %-10s   %-16s %-25s             %s\n"  "${LV_TYPE}" "${LV_ORA_LSNR_USER}" "${LV_ORA_LSNR_NAME}" "${LV_COMMENT}" "${LV_ORA_LSNR_HOME}"
-    if [[ "${LV_TYPE}" != "asm" ]]
-    then
-      generate_alias_for_listener "${LV_ORA_LSNR_NAME}" "${LV_ORA_LSNR_HOME}"
-      GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_ORA_LSNR_NAME}"
-    fi
+    generate_alias_for_listener "${LV_ORA_LSNR_NAME}" "${LV_ORA_LSNR_HOME}"
   done
 }
 clear_aliases() {
