@@ -2916,33 +2916,12 @@ list_listener() {
   done
 }
 clear_aliases() {
-  local LV_CLEARED_ALIASES
-  local LV_ALIAS_LC
+  local LV_ALIAS
   for LV_ALIAS in "${GV_ALIAS_LIST[@]}"
   do
-    if ! in_list "${LV_ALIAS}" "${LV_CLEARED_ALIASES[@]}"
+    if alias "${LV_ALIAS}" 1>/dev/null 2>&1
     then
-      if alias "${LV_ALIAS}" 1>/dev/null 2>&1
-      then
-        if ! unalias "${LV_ALIAS}" 2>/dev/null
-        then
-          echo "Error when removing alias \"${LV_ALIAS}\"..."
-        fi
-        LV_CLEARED_ALIASES[${#LV_CLEARED_ALIASES[@]}]="${LV_ALIAS}"
-      fi
-    fi
-
-    LV_ALIAS_LC=$(echo "${LV_ALIAS}" | to_lower)
-    if ! in_list "${LV_ALIAS_LC}" "${LV_CLEARED_ALIASES[@]}"
-    then
-      if alias "${LV_ALIAS_LC}" 1>/dev/null 2>&1
-      then
-        if ! unalias "${LV_ALIAS_LC}" 2>/dev/null
-        then
-          echo "Error when removing alias \"${LV_ALIAS_LC}\"..."
-        fi
-        LV_CLEARED_ALIASES[${#LV_CLEARED_ALIASES[@]}]="${LV_ALIAS_LC}"
-      fi
+      unalias "${LV_ALIAS}" 2>/dev/null
     fi
   done
   unset GV_ALIAS_LIST
