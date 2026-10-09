@@ -2443,6 +2443,11 @@ sta() {
 generate_alias_for_home() {
   local LV_ORA_HOME_NAME=$1
   local LV_ORA_HOME_PATH=$2
+  if [[ -z "${LV_ORA_HOME_NAME}" || -z "${LV_ORA_HOME_PATH}" ]]
+  then
+    echo "generate_alias_for_home: Both parameters are required." 1>&2
+    return 1
+  fi
   # shellcheck disable=2139,2086
   alias ${LV_ORA_HOME_NAME}="clroraenv; set_ora_home_env '${LV_ORA_HOME_PATH}'; export ORACLE_SID='${LV_ORA_HOME_NAME}'"
 }
@@ -2451,6 +2456,11 @@ generate_alias_for_dbuniquename() {
   LV_DB_UNIQUE_NAME="$1"
   LV_DB_UNIQUE_NAME_LC="$(echo "${LV_DB_UNIQUE_NAME}" | to_lower)"
   LV_SID="$2"
+  if [[ -z "${LV_DB_UNIQUE_NAME}" || -z "${LV_SID}" ]]
+  then
+    echo "generate_alias_for_dbuniquename: Both parameters are required." 1>&2
+    return 1
+  fi
   ## If GV_GRID_HOME is set, then Grid Infrastructure is assumed to be running
   ## In this case, myoraenv will read basic information from there, even if
   ## get_sid_info cannot read it from the instance (e.g. because it's not running)
@@ -2467,7 +2477,11 @@ generate_alias_for_sid() {
   LV_SID="$1"
   LV_ORA_HOME="$2"
   LV_TNS_ADMIN="$3"
-  LV_SID_LC="$(echo "${LV_SID}" | to_lower)"
+  if [[ -z "${LV_SID}" || -z "${LV_ORA_HOME}" ]]
+  then
+    echo "generate_alias_for_sid: First two parameters are required." 1>&2
+    return 1
+  fi
   ## If GV_GRID_HOME is set, then Grid Infrastructure is assumed to be running
   ## In this case, myoraenv will read basic information from there, even if
   ## get_sid_info cannot read it from the instance (e.g. because it's not running)
@@ -2487,6 +2501,11 @@ generate_alias_for_sid() {
 generate_alias_for_listener() {
   local LV_ORA_LSNR_NAME=$1
   local LV_ORA_LSNR_HOME=$2
+  if [[ -z "${LV_ORA_LSNR_NAME}" || -z "${LV_ORA_LSNR_HOME}" ]]
+  then
+    echo "generate_alias_for_listener: Both parameters are required." 1>&2
+    return 1
+  fi
   # shellcheck disable=2139,2086
   alias ${LV_ORA_LSNR_NAME}="clroraenv; set_ora_home_env \"${LV_ORA_LSNR_HOME}\"; export ORACLE_SID=\"${LV_ORA_LSNR_NAME}\"; GV_INSTANCE_DIAGNOSTIC_DEST=\"$(dirname "$(get_lsnr_tracefile "${LV_ORA_LSNR_NAME}")")/..\""
 }
