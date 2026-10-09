@@ -518,7 +518,7 @@ then
     export PS2="${GV_P_B_BOLD}\$${GV_P_CCLR} "
   fi
 
-  if ! grep -q "^alias ocenv" ~/.bashrc
+  if ! grep -q "^alias ocenv" ~/.bashrc 2>/dev/null
   then
     printf "\nalias ocenv='. \"%s\"'\n" "${GV_SOURCED_SCRIPT}" >> ~/.bashrc
   fi
