@@ -762,6 +762,81 @@ add_env_specific_var() {
     GV_ENV_SPECIFIC_VARS[${#GV_ENV_SPECIFIC_VARS[@]}]="${1}"
   fi
 }
+crsctl_stat_res() {
+  local LV_TYPE LV_FILTER_FIELD LV_FILTER_VALUE LV_ATTRLIST LV_ATTR
+  LV_TYPE="${1}"
+  LV_ATTRLIST="NAME,TYPE,ORACLE_HOME,DB_NAME,DB_UNIQUE_NAME,TNS_ADMIN"
+  if [[ -n "${2}" ]]
+  then
+    while read -r LV_ATTR
+    do
+      if [[ ",${LV_ATTRLIST}," != *",${LV_ATTR},"* ]]
+      then
+        LV_ATTRLIST="${LV_ATTRLIST},${LV_ATTR}"
+      fi
+    done <<< "$(echo "${2}" | tr "," "\n" | grep -E "^.+$")"
+  fi
+  LV_FILTER_FIELD="${3}"
+  LV_FILTER_VALUE="${4}"
+  if [[ -n "${LV_FILTER_FIELD}" ]] && ! echo "${LV_ATTRLIST}" | grep -qw "${LV_FILTER_FIELD}"
+  then
+    LV_ATTRLIST="${LV_ATTRLIST},${LV_FILTER_FIELD}"
+  fi
+  local LV_CRSCTL_OUTPUT
+  LV_CRSCTL_OUTPUT="$("${GV_GRID_HOME}"/bin/crsctl stat res -n "${HOSTNAME%%.*}" -p -attr "${LV_ATTRLIST}" | grep -v "^CRS-")"
+  echo "${LV_CRSCTL_OUTPUT}" | awk -F "="   \
+    -v "gv_type=${LV_TYPE}"                 \
+    -v "gv_filter_field=${LV_FILTER_FIELD}" \
+    -v "gv_filter_value=${LV_FILTER_VALUE}" \
+    '
+    function write_section(){
+      if ( gv_section_found == 0 ) {
+        gv_section_found = 1;
+        for (lv_index = 0; lv_index < length(gv_section_lines); lv_index++) {
+          print gv_section_lines[lv_index];
+        }
+        print "";
+      }
+    }
+    BEGIN {
+      gv_section_type_found=1;
+      gv_section_found=1;
+    }
+    {
+      if ( $1 == "NAME" ) {
+        write_section();
+        delete gv_section_lines;
+        gv_section_type_found=1;
+        gv_section_found=1;
+        gv_section_lines[length(gv_section_lines)]=$0;
+        if ( $1 == gv_filter_field && $2 == gv_filter_value ) {
+          gv_section_found=0;
+        }
+      } else if ( $1 == "TYPE" && $2 == gv_type ) {
+        gv_section_type_found=0;
+        gv_section_lines[length(gv_section_lines)]=$0;
+        if ( gv_filter_field == "" ) {
+          gv_section_found=0;
+        } else if ( $1 == gv_filter_field && $2 == gv_filter_value ) {
+          gv_section_found=0;
+        }
+      } else if ( gv_section_type_found == 0 ) {
+        gv_section_lines[length(gv_section_lines)]=$0;
+        if ( $1 == gv_filter_field ) {
+          if ( $2 == gv_filter_value ) {
+            gv_section_found=0;
+          } else {
+            gv_section_found=1;
+            gv_section_type_found=1;
+          }
+        }
+      }
+    }
+    END {
+      write_section();
+    }
+    '
+}
 set_ora_home_env() {
   if [[ -z "$1" ]]
   then
