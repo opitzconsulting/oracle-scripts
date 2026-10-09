@@ -2785,7 +2785,6 @@ list_sids() {
 
     if [[ -n "${GV_GRID_HOME}" ]]
     then
-      typeset LV_ENV_VARS
       typeset -l LV_SID_LOWER=${LV_SID}
       if alias "${LV_SID_LOWER}" 1>/dev/null 2>&1
       then
