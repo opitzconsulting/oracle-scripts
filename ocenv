@@ -524,7 +524,7 @@ then
   fi
 fi
 
-if [[ "${GV_TTY}" -eq 0 && ( -z "${GV_RLWRAP}" || ! -x "${GV_RLWRAP}" ]]
+if [[ "${GV_TTY}" -eq 0 && ( -z "${GV_RLWRAP}" || ! -x "${GV_RLWRAP}" ) ]]
 then
   if [[ -x "$(command which rlwrap 2>/dev/null)" ]]
   then
