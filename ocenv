@@ -313,6 +313,12 @@ Available commands:
     * compatible_info
                 Shows additional information about the value of the compatible
                 parameter of the currently selected database
+    * list_pdbs Lists the pluggable databases of the currently active instance
+    * list_user_sessions
+                Lists database users and active sessions on each open instance
+    * exec_on_all_sids
+                Executes the SQL statement(s) in the parameter on all running
+                instances
   == ASM and Grid Infrastructure
     * asmcmd    spawns a subshell, defines ASM environment and calls ASMCMD
                 will use "SYSDBA" as privilege if current user is not ASM owner
