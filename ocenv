@@ -2917,12 +2917,16 @@ clear_aliases() {
   unset GV_ALIAS_LIST
 }
 distribute_env () {
-  for LV_HOST in $("${GV_GRID_HOME}/bin/olsnodes" | grep -v "$(hostname -s)" )
-  do
-    # shellcheck disable=2029 # The variable is supposed to be expanded on the client side
-    ssh "${LV_HOST}" "mkdir -p \"${GV_SCRIPT_DIR}\""
-    scp "${GV_SOURCED_SCRIPT}" "${LV_HOST}":"${GV_SOURCED_SCRIPT}"
-  done
+  local LV_HOST
+  if is_rac
+  then
+    for LV_HOST in $("${GV_GRID_HOME}/bin/olsnodes" | grep -vx "${HOSTNAME%%.*}" )
+    do
+      # shellcheck disable=2029 # The variable is supposed to be expanded on the client side
+      ssh "${LV_HOST}" "mkdir -p \"${GV_SCRIPT_DIR}\""
+      scp "${GV_SOURCED_SCRIPT}" "${LV_HOST}":"${GV_SOURCED_SCRIPT}"
+    done
+  fi
 }
 read_proxy() {
   local LV_PROXY_URL
