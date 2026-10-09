@@ -1689,19 +1689,19 @@ grplogs() {
       search_date_regex = search_date_regex"|....-..-..T..:..:..\\....\\+..:.."
       search_date_regex = search_date_regex"|....-..-..T..:..:..\\.......\\+..:..)$";
       v_date = "";
-      v_date_printed = 0;
-      v_date_NR = -1;
     }
     /^STARTING_WITH_NEW_FILE / {
-      v_filename=$2
+      v_filename = substr($0, 24);
+      v_date = "";
+      v_lineno = 0;
+      next;
     }
     {
+      v_lineno += 1;
       if ( $0 ~ search_date_regex) {
         v_date = $0;
-        v_date_printed = 0;
-        v_date_NR = NR;
       } else if ( '${LV_LINE_FOR_GREP}' ~ search_ora_regex ) {
-        myprint(v_filename, NR, v_date, $0);
+        myprint(v_filename, v_lineno, v_date, $0);
       }
     }
   '
