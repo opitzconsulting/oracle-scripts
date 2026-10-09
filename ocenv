@@ -1040,7 +1040,7 @@ sqlint() {
 
   if [[ -z "${1}" || ( "${1}" != "sqlplus" && "${1}" != "sqlcl" ) ]]
   then
-    echo "Interne Methode, erster Parameter muss \"sqlplus\" oder \"sqlcl\" sein."
+    echo "Internal method, first parameter must be \"sqlplus\" or \"sqlcl\"." 1>&2
     return 1
   fi
 
@@ -1640,7 +1640,7 @@ vit() {
   done <<< "$(grep -v -e '^[[:space:]]*$' -e '^[ ]*#' -e '^[*]:' /etc/oratab 2>/dev/null | awk -F: '{printf("%s/network/admin/tnsnames.ora\n", $2);}' | sort -u)"
   if [[ "${#LV_FILE_ARR[@]}" -eq 0 ]]
   then
-    echo "Keine tnsnames.ora gefunden."
+    echo "No tnsnames.ora found."
   elif [[ "${#LV_FILE_ARR[@]}" -eq 1 ]]
   then
     vi "${LV_FILE_ARR[@]}"
@@ -1688,7 +1688,7 @@ vil() {
   fi
   if [[ "${#LV_FILE_ARR[@]}" -eq 0 ]]
   then
-    echo "Keine listener.ora gefunden."
+    echo "No listener.ora found."
   elif [[ "${#LV_FILE_ARR[@]}" -eq 1 ]]
   then
     vi "${LV_FILE_ARR[@]}"
