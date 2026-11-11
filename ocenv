@@ -254,7 +254,8 @@ While sourcing these configurations will be set
       ${GV_SQL_DIR}/sql
    and the variables SQLPATH and ORACLE_PATH will be defined to point to this
    directory, to allow autoexecution of this script when starting SQL*Plus.
- * An alias definition \"ocenv\" will be appended to .bashrc if not present
+ * An alias definition \"ocenv\" will be appended to .bashrc if not present,
+   or updated if it does not point to the location of this script
  * The shell prompt has 2 lines and contains the complete working directory
    path, the name of the active environment, the current user and the hostname
    of the system.
@@ -526,9 +527,35 @@ then
     export PS2="${GV_P_B_BOLD}\$${GV_P_CCLR} "
   fi
 
-  if ! grep -q "^alias ocenv" ~/.bashrc 2>/dev/null
+  ## Keep the alias "ocenv" in .bashrc pointing to the current location of
+  ## this script, e.g. after the script was renamed or moved
+  if [[ -f "${GV_SOURCED_SCRIPT}" ]]
   then
-    printf "\nalias ocenv='. \"%s\"'\n" "${GV_SOURCED_SCRIPT}" >> ~/.bashrc
+    LV_OCENV_ALIAS="alias ocenv='. \"${GV_SOURCED_SCRIPT}\"'"
+    if ! grep -q "^alias ocenv=" ~/.bashrc 2>/dev/null
+    then
+      printf "\n%s\n" "${LV_OCENV_ALIAS}" >> ~/.bashrc
+    elif ! grep -qxF "${LV_OCENV_ALIAS}" ~/.bashrc
+    then
+      ## No "sed -i" on AIX: write to a temporary file and copy the content
+      ## back, which keeps owner, permissions and a possible symlink of .bashrc
+      LV_BASHRC_TMP="${HOME}/.bashrc.ocenv.$$"
+      if LV_OCENV_ALIAS="${LV_OCENV_ALIAS}" awk '
+          /^alias ocenv=/ {
+            if (!v_done) {
+              print ENVIRON["LV_OCENV_ALIAS"];
+              v_done = 1;
+            }
+            next;
+          }
+          { print }' ~/.bashrc > "${LV_BASHRC_TMP}" 2>/dev/null \
+        && cat "${LV_BASHRC_TMP}" > ~/.bashrc
+      then
+        echo "Alias \"ocenv\" in ~/.bashrc updated to \"${GV_SOURCED_SCRIPT}\""
+      fi
+      rm -f "${LV_BASHRC_TMP}"
+    fi
+    unset LV_OCENV_ALIAS LV_BASHRC_TMP
   fi
 fi
 
