@@ -143,7 +143,7 @@ else
       echo "Script base directory cannot be determined. Please configure by creating"
       echo "the file \"\${HOME}/.ocenvrc\" containing just the following line:"
       echo
-      echo "export GV_SCRIPT_DIR=\"/path/where/your/ocenv/file/is/located/filename\""
+      echo "export GV_SCRIPT_DIR=\"/path/where/your/ocenv/file/is/located/\""
       echo
       echo "In that directory this script will create subdirectories (bin and sql)"
     fi
