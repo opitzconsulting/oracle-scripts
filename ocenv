@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2009 # pgrep is not available on AIX, ps is used on purpose
+
 
 # shellcheck disable=SC2128
 if [[ -z "${BASH_VERSINFO}" ]]
@@ -730,7 +732,6 @@ is_rac() {
       return 1
     fi
   else
-    # shellcheck disable=2009 # no pgrep on AIX
     ps -ef | grep -v grep | grep -q crsd.bin
     return $?
   fi
@@ -1168,7 +1169,6 @@ pdbsqlcl() {
 unalias asmsql 2>/dev/null
 asmsql(){
   local LV_ASM_USER LV_PRIVILEGE
-  # shellcheck disable=2009 # no pgrep on AIX
   LV_ASM_USER="$(ps -eo user,args | grep "asm_[s]mon" | cut -d" " -f1)"
   if [[ "${LV_ASM_USER}" != "${USER}" ]]
   then
@@ -1181,7 +1181,6 @@ asmsql(){
 unalias asmcmd 2>/dev/null
 asmcmd(){
   local LV_ASM_USER LV_PRIVILEGE
-  # shellcheck disable=2009 # no pgrep on AIX
   LV_ASM_USER="$(ps -eo user,args | grep "asm_[s]mon" | cut -d" " -f1)"
   if [[ "${LV_ASM_USER}" != "${USER}" ]]
   then
@@ -2171,7 +2170,6 @@ get_running_sids() {
 is_db_running() {
   local LV_ORACLE_SID
   LV_ORACLE_SID=$1
-  # shellcheck disable=2009 # no pgrep on AIX
   ps -ef | grep -q -E -w "(ora|xe|db)_smon_${LV_ORACLE_SID}"
 }
 ################################################################################
@@ -2181,7 +2179,6 @@ is_asm_running() {
   [[ -n "${GV_ASM_SID}" ]] || return 1
   # No Index for the array, we only use the first hit
   # include a backslash in the RegExp to escape the "+" of the ASM SID
-  # shellcheck disable=2009 # no pgrep on AIX
   ps -ef | grep -q -E -w "(asm)_smon_\\${GV_ASM_SID}"
 }
 ################################################################################
@@ -2250,7 +2247,6 @@ get_lsnr_tracefile(){
   local LV_LSNR_ORA_HOMES_STRING LV_LSNR_ORA_HOME LV_HOME
   declare -a LV_LSNR_ORA_HOMES
 
-  # shellcheck disable=2009 # no pgrep on AIX
   LV_LSNR_ORA_HOMES_STRING="$(ps -eo args | grep -E "tnslsnr[[:space:]]+${LV_LSNR_NAME}[[:space:]]" | awk '{print $1}' | sed 's|/bin/tnslsnr||' | sort -u)"
 
   for LV_HOME in ${LV_LSNR_ORA_HOMES_STRING}
@@ -3062,7 +3058,6 @@ list_listener() {
       printf "%-5s  %-10s   %-16s %-25s             %s\n"  "lsnr" "${LV_ORA_LSNR_USER}" "${LV_ORA_LSNR_NAME}" "${LV_COMMENT}" "${LV_ORA_LSNR_HOME}"
     fi
   done <<< "$(
-      # shellcheck disable=SC2009
       ps -eo user,args | grep -E "tnslsnr[ ]+" | sort
     )"
 
