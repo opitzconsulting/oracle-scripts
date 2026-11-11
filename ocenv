@@ -1147,7 +1147,7 @@ unalias asmsql 2>/dev/null
 asmsql(){
   local LV_ASM_USER LV_PRIVILEGE
   # shellcheck disable=2009 # no pgrep on AIX
-  LV_ASM_USER="$(ps -eo user,cmd | grep "asm_[s]mon" | cut -d" " -f1)"
+  LV_ASM_USER="$(ps -eo user,args | grep "asm_[s]mon" | cut -d" " -f1)"
   if [[ "${LV_ASM_USER}" != "${USER}" ]]
   then
     LV_PRIVILEGE="sysdba"
@@ -1160,7 +1160,7 @@ unalias asmcmd 2>/dev/null
 asmcmd(){
   local LV_ASM_USER LV_PRIVILEGE
   # shellcheck disable=2009 # no pgrep on AIX
-  LV_ASM_USER="$(ps -eo user,cmd | grep "asm_[s]mon" | cut -d" " -f1)"
+  LV_ASM_USER="$(ps -eo user,args | grep "asm_[s]mon" | cut -d" " -f1)"
   if [[ "${LV_ASM_USER}" != "${USER}" ]]
   then
     LV_PRIVILEGE="sysdba"
@@ -1928,7 +1928,7 @@ grplogs() {
       echo "STARTING_WITH_NEW_FILE ${LV_FILENAME}"
       if [[ ${LV_FILENAME} =~ ^.*\.gz$ ]]
       then
-        gunzip --to-stdout "${LV_FILENAME}"
+        gunzip -c "${LV_FILENAME}"
       else
         cat "${LV_FILENAME}"
       fi
@@ -1975,7 +1975,7 @@ rotate_file() {
     return 1
   fi
   local LV_TIMESTAMP
-  LV_TIMESTAMP="$(date +%F_%T)"
+  LV_TIMESTAMP="$(date +%Y-%m-%d_%H:%M:%S)"
   local LV_TARGET="${LV_SOURCE}.${LV_TIMESTAMP}"
   if [[ -f "${LV_SOURCE}" ]]
   then
