@@ -322,6 +322,11 @@ Available commands:
     * exec_on_all_sids
                 Executes the SQL statement(s) in the parameter on all running
                 instances
+    * adrci_show_control
+                Shows purge policies, last purge times and size of all
+                ADR_HOMEs in the ADR_BASE
+                Parameter 1: ADR_BASE, OPTIONAL (default: ADR_BASE of the
+                             current environment)
   == ASM and Grid Infrastructure
     * asmcmd    spawns a subshell, defines ASM environment and calls ASMCMD
                 will use "SYSDBA" as privilege if current user is not ASM owner
@@ -1163,6 +1168,165 @@ asmcmd(){
     LV_PRIVILEGE="sysasm"
   fi
   (myoraenv_simple "${GV_ASM_SID}" "${GV_GRID_HOME}" && ${GV_RLWRAP} "${ORACLE_HOME}/bin/asmcmd" --privilege "${LV_PRIVILEGE}" -p "$@");
+}
+unalias adrci_show_control 2>/dev/null
+################################################################################
+# Show the purge configuration ("show control") of all ADR_HOMEs in an ADR_BASE
+#
+# Parameters: $1 - ADR_BASE, OPTIONAL. Defaults to the ADR_BASE adrci derives
+#                  from the current environment
+################################################################################
+adrci_show_control() {
+  local LV_ADRCI LV_ADR_BASE LV_ADR_HOME LV_RECORD LV_DU_OUTPUT LV_DU_KB
+  local -a LV_ADR_HOMES=( ) LV_RECORDS=( )
+
+  if [[ -z "${ORACLE_HOME}" || ! -x "${ORACLE_HOME}/bin/adrci" ]]
+  then
+    echo "No ORACLE_HOME containing adrci is set. Set an environment first." 1>&2
+    return 1
+  fi
+  LV_ADRCI="${ORACLE_HOME}/bin/adrci"
+
+  if [[ -n "${1}" ]]
+  then
+    LV_ADR_BASE="${1%/}"
+  else
+    ## Output format: ADR base is "/u01/app/oracle"
+    LV_ADR_BASE="$("${LV_ADRCI}" exec="show base" 2>/dev/null | awk -F'"' '/^ADR base is/{print $2}')"
+  fi
+  if [[ -z "${LV_ADR_BASE}" || ! -d "${LV_ADR_BASE}" ]]
+  then
+    echo "Cannot determine ADR_BASE or directory \"${LV_ADR_BASE}\" does not exist." 1>&2
+    return 1
+  fi
+
+  ## ADR_HOMEs are listed relative to the ADR_BASE and always start with "diag/"
+  while read -r LV_ADR_HOME
+  do
+    if [[ "${LV_ADR_HOME}" == diag/* ]]
+    then
+      LV_ADR_HOMES+=( "${LV_ADR_HOME}" )
+    fi
+  done <<< "$("${LV_ADRCI}" exec="set base ${LV_ADR_BASE}; show homes" 2>/dev/null)"
+
+  echo "ADR_BASE: ${LV_ADR_BASE}"
+  echo
+  if [[ "${#LV_ADR_HOMES[@]}" -eq 0 ]]
+  then
+    echo "No ADR_HOMEs found."
+    return 0
+  fi
+
+  ## "show control" supports only a single ADR_HOME, so adrci is called once
+  ## per ADR_HOME. The output is a table with fixed-width columns whose widths
+  ## are defined by the line of dashes below the header. Timestamps contain
+  ## blanks and may be empty, so the columns are cut by position.
+  ## Each ADR_HOME results in one tab-separated record: 6 fields if control
+  ## data was found, otherwise 3 fields (ADR_HOME, message, size).
+  for LV_ADR_HOME in "${LV_ADR_HOMES[@]}"
+  do
+    ## ADR_SIZE is not part of "show control" in all versions (e.g. 19c), so
+    ## the size is determined from the filesystem as fallback. Incomplete
+    ## results (e.g. due to missing permissions) are discarded.
+    LV_DU_KB=""
+    if LV_DU_OUTPUT="$(du -sk "${LV_ADR_BASE}/${LV_ADR_HOME}" 2>/dev/null)"
+    then
+      LV_DU_KB="${LV_DU_OUTPUT%%[[:space:]]*}"
+    fi
+    LV_RECORD="$("${LV_ADRCI}" exec="set base ${LV_ADR_BASE}; set homepath ${LV_ADR_HOME}; show control" 2>&1 \
+      | awk -v v_home="${LV_ADR_HOME}" -v v_du_kb="${LV_DU_KB}" '
+        function trim(p_str) {
+          gsub(/^[[:space:]]+|[[:space:]]+$/, "", p_str);
+          return p_str;
+        }
+        function format_hours(p_hours) {
+          return (p_hours == "") ? "-" : sprintf("%sh (%dd)", p_hours, p_hours / 24);
+        }
+        function format_time(p_time) {
+          ## cut fractional seconds and time zone
+          return (p_time == "") ? "never" : substr(p_time, 1, 19);
+        }
+        ## The ADR_HOME exists, but its control record is missing
+        /^0 rows fetched/ {
+          v_no_rows = 1;
+        }
+        ## adrci reports an error stack from generic to specific, so the last
+        ## message is kept (e.g. DIA-48191 for missing permissions)
+        /(DIA|ORA)-[0-9]+/ {
+          v_msg = trim($0);
+        }
+        /^ADRID[[:space:]]/ {
+          v_header = $0;
+          next;
+        }
+        v_header != "" && v_dashes == "" && /^-/ {
+          v_dashes = $0;
+          next;
+        }
+        v_dashes != "" && v_data == "" && /[^[:space:]]/ {
+          v_data = $0;
+        }
+        END {
+          v_size = "-";
+          if (v_du_kb != "") {
+            v_size = sprintf("%.0f", v_du_kb / 1024);
+          }
+          if (v_data == "") {
+            if (v_no_rows) {
+              v_msg = "no control record, run MIGRATE SCHEMA";
+            } else if (v_msg == "") {
+              v_msg = "no control data";
+            }
+            printf("%s\t%s\t%s\n", v_home, v_msg, v_size);
+            exit 0;
+          }
+          v_pos = 1;
+          while (match(substr(v_dashes, v_pos), /-+/)) {
+            v_start = v_pos + RSTART - 1;
+            v_len = RLENGTH;
+            a_col[trim(substr(v_header, v_start, v_len))] = trim(substr(v_data, v_start, v_len));
+            v_pos = v_start + v_len;
+          }
+          if (a_col["ADR_SIZE"] != "") {
+            v_size = sprintf("%.0f", a_col["ADR_SIZE"] / 1048576);
+          }
+          printf("%s\t%s\t%s\t%s\t%s\t%s\n", v_home,
+                 format_hours(a_col["SHORTP_POLICY"]), format_hours(a_col["LONGP_POLICY"]),
+                 format_time(a_col["LAST_AUTOPRG_TIME"]), format_time(a_col["LAST_MANUPRG_TIME"]),
+                 v_size);
+        }')"
+    LV_RECORDS+=( "${LV_RECORD}" )
+  done
+
+  printf "%s\n" "${LV_RECORDS[@]}" | awk -F'\t' '
+    function dashes(p_len,    v_str) {
+      v_str = sprintf("%" p_len "s", "");
+      gsub(/ /, "-", v_str);
+      return v_str;
+    }
+    {
+      a_line[NR] = $0;
+      if (length($1) > v_width) {
+        v_width = length($1);
+      }
+    }
+    END {
+      if (v_width < 8) {
+        v_width = 8;
+      }
+      v_fmt = "%-" v_width "s  %-13s  %-13s  %-19s  %-19s  %11s\n";
+      printf(v_fmt, "ADR_HOME", "SHORTP_POLICY", "LONGP_POLICY", "LAST_AUTOPRG_TIME", "LAST_MANUPRG_TIME", "ADR_SIZE_MB");
+      printf(v_fmt, dashes(v_width), dashes(13), dashes(13), dashes(19), dashes(19), dashes(11));
+      for (v_idx = 1; v_idx <= NR; v_idx++) {
+        v_nf = split(a_line[v_idx], a_field, "\t");
+        if (v_nf == 3) {
+          ## message spans the 4 columns between ADR_HOME and ADR_SIZE_MB
+          printf("%-" v_width "s  %-70s  %11s\n", a_field[1], substr(a_field[2], 1, 70), a_field[3]);
+        } else {
+          printf(v_fmt, a_field[1], a_field[2], a_field[3], a_field[4], a_field[5], a_field[6]);
+        }
+      }
+    }'
 }
 unalias asmdu 2>/dev/null
 asmdu() {
