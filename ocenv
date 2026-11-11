@@ -1056,19 +1056,15 @@ dg() {
 unalias rmanc 2>/dev/null
 rmanc() {
   local LV_DB_BACKUP_CONFIG_FILE="${GV_DB_BACKUP_CONFIG_DIR}/${ORACLE_SID}.conf"
-  local LV_CATALOG_CONSTR=nocatalog
-  (
-    if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]]
-    then
-      if grep -qi "^backupDestination=dbrs$" "${LV_DB_BACKUP_CONFIG_FILE}"
-      then
-        export TNS_ADMIN="/var/opt/oracle/dbaas_acfs/${GV_DB_NAME}/TEMP_TNS"
-        LV_CATALOG_CONSTR="catalog /@DBRS"
-      fi
-    fi
-    # shellcheck disable=SC2086 ## Variable LV_CATALOG_CONSTR contains 2 parts that must not be quoted
-    ${GV_RLWRAP} "${ORACLE_HOME}/bin/rman" target / ${LV_CATALOG_CONSTR} "$@"
-  )
+  local -a LV_RMAN_ENV=( ) LV_CATALOG=( nocatalog )
+  if [[ -f "${LV_DB_BACKUP_CONFIG_FILE}" ]] \
+    && grep -qi "^backupDestination=dbrs$" "${LV_DB_BACKUP_CONFIG_FILE}"
+  then
+    ## TNS_ADMIN is only set for the rman process, the shell keeps its value
+    LV_RMAN_ENV=( "TNS_ADMIN=/var/opt/oracle/dbaas_acfs/${GV_DB_NAME}/TEMP_TNS" )
+    LV_CATALOG=( catalog "/@DBRS" )
+  fi
+  env "${LV_RMAN_ENV[@]}" ${GV_RLWRAP:+"${GV_RLWRAP}"} "${ORACLE_HOME}/bin/rman" target / "${LV_CATALOG[@]}" "$@"
 }
 sqlint() {
   local LV_BINARY
