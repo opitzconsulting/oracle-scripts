@@ -2,6 +2,126 @@
 
 Changlog starts with changes after version 2024-08-23.
 
+## Unreleased
+
+### New features
+
+- Add "adrci_show_control" method
+  - Shows purge policies, last purge times and size of all ADR_HOMEs in an
+    ADR_BASE (default: ADR_BASE of the current environment)
+- Use the Autonomous Recovery Service (DBRS) as recovery catalog in "rmanc"
+  - On systems with "/bin/dbaascli" (OCI) the backup configuration of a
+    database is gathered in the background when its environment is set and
+    stored in "SCRIPT_DIR/backupconfig/<ORACLE_SID>.conf"
+  - If the backup destination is "dbrs", "rmanc" connects to the catalog
+    "/@DBRS" using the wallet in
+    "/var/opt/oracle/dbaas_acfs/<DB_NAME>/TEMP_TNS"
+  - TNS_ADMIN is only set for the rman process, the shell keeps its value
+- Use "bat" (if installed) as pager and for "taa", "tad" and "talsnr"
+- grplogs: allow case-insensitive search with parameter "-i"
+- sta: show the version of the ORACLE_HOME ("oraversion -compositeVersion")
+- Evaluate the compatible parameter for 23ai/26ai, recommended value depends
+  on the release update (23.4.0, 23.5.0, 23.6.0)
+- Add variable GV_DB_VERSION_FULL
+- Add variable GV_OCENV_BUILD ("release" or "interim YYYY-MM-DD"), shown in
+  version banner and "envstatus"
+- Update the alias "ocenv" in .bashrc if it points to another location of the
+  script (e.g. after renaming or moving it)
+- "u" (list_env) re-activates the previously selected instance environment
+- read_proxy: `<ENTER>` keeps the current HTTPS_PROXY, a single space clears it
+- Document "list_pdbs", "list_user_sessions" and "exec_on_all_sids" in
+  "envhelp"
+
+### Changes
+
+- Bash 4 is required now, sourcing aborts in older versions
+- Sourcing without TTY does not produce any output anymore (search for rlwrap
+  and hint for missing script directory are skipped)
+- All messages and prompts are in English now
+- Rename global variables `ORIGINAL_*_PRE_ENVLOAD` to
+  `GC_ORIGINAL_*_PRE_ENVLOAD`
+  - Values from an earlier version sourced in the same shell are taken over
+- Read environment variables of Grid Infrastructure database resources
+  (USR_ORA_ENV) from crsctl instead of a separate "srvctl getenv" call
+- Add "crsctl_stat_res" method, used for all "crsctl stat res" calls
+  - Restricts output to the local node and filters resources in awk, because
+    crsctl ignores filters ("-w") when called with "-n"
+- Sort listeners by name
+- Append /usr/local/bin to PATH once during initialization instead of on
+  every environment change
+- update_ocenv: validate download and keep the current version on errors,
+  distribute to other RAC nodes only after a successful download
+- distribute_env: do nothing on non-RAC systems
+- get_tpt_oracle, get_sqlzauberkasten_oracle: use common method
+  "install_github_zip", keep the current version on errors
+- sql, sqlcl, pdbsql, pdbsqlcl, exec_sql_data: handle TWO_TASK in a subshell
+  instead of changing and restoring it in the current shell
+- exec_sql_data: do not execute login.sql (SQLPATH and ORACLE_PATH cleared)
+- Reduce calls of external tools (crsstat, asmdu, edu, string handling)
+- Remove check for multiple ASM instances in /etc/oratab
+- Move the TODO comments from the script header into TODO.md
+
+### Fixes
+
+- asmdu: no longer closes the shell if no ASM instance is running
+- Unsupported OS: abort sourcing with "return" instead of closing the shell
+- clroraenv: also reset ORACLE_UNQNAME, LIBPATH and LD_LIBRARY_PATH
+- get_sid_info: also reset GV_DB_VERSION_FULL and GV_IS_CDB, do not change
+  the shell option "pipefail"
+- "u" (list_env) rescans Grid Infrastructure and ASM instance
+- Remove all generated aliases reliably when re-listing the environment
+- Listener aliases determine the diagnostic directory when used instead of
+  when created
+- list_homes: ignore non-existing oraInst.loc files
+- list_listener: no errors if no listener is running
+- /etc/oratab: use only the first matching entry of an ORACLE_SID
+- get_running_sids: support ORACLE_SIDs containing "_"
+- pdbsql, pdbsqlcl: fix parameter handling, PDB name is optional if the CDB
+  contains only one PDB
+- bkup_api_list_jobs: line count parameter was ignored
+- hugepageinfo: sort by exact size, show HugePages entries with value 0
+- grplogs: restart line numbers for every file, support filenames with blanks
+- vil: suppress duplicate files in selection
+- sta: show DB NAME and DB UNIQUE NAME if only DB_UNIQUE_NAME is known
+- vit, vil, talsnr, vilsnr: do not change the global PS3 prompt
+- Restore the previous value of the shell option "expand_aliases"
+- AIX compatibility: "ps -o args" instead of "cmd" (asmsql, asmcmd),
+  "gunzip -c" (grplogs), date format in rotate_file
+- Generated login.sql no longer contains leading blanks and duplicate lines
+- Fix name of config file in error message for GV_DEFAULT_ENV_NAME
+- Fix help text for GV_CUSTOM_LOGIN_SQL and hint for GV_SCRIPT_DIR
+
+## 2026-02-17
+
+- Fix empty entries in GV_DB_SID_LIST for instances from /etc/oratab and
+  running processes that are not registered in Grid Infrastructure
+- Fix detection of instance names from CRS on cluster nodes other than the
+  first node
+
+## 2025-09-26
+
+- Reduce number of crsctl calls
+  - myoraenv: one call instead of four
+  - Instance detection: one call for all database resources instead of one
+    call per resource, restricted to the local node
+- Fix duplicate output lines from crsctl
+
+## 2025-09-17
+
+- Add "envstatus" method
+  - Shows version, Bash version, installation paths and custom settings
+- sqlcl: support new location of the "sql" binary in ORACLE_HOME/bin
+  (moved with RU JUL2024/OCT2024)
+- Instance detection from CRS
+  - Support attribute GEN_USR_ORA_INST_NAME (also per server)
+  - Owner of the instance is taken from the ACL of the resource
+  - Running state is checked against the process list instead of separate
+    "ps" calls
+- Save detected instance names in global array GV_DB_SID_LIST
+- Reduce calls to "ps" when listing instances and listeners
+- get_lsnr_tracefile: write error message to STDERR
+- Homogenize header comments
+
 ## 2025-03-06
 
 - Rename "pull_ocenv_main" to "update_ocenv"
