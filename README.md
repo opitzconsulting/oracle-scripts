@@ -18,7 +18,8 @@ In general these scripts should be licensed GPL-3.0 or later.
 
 This script should be used by sourcing it directly or via .bashrc. When
 sourced in a session with a TTY, it will create an alias "ocenv" in the
-.bashrc of the current user (if not already present).
+.bashrc of the current user (if not already present). If the script was
+renamed or moved, an existing alias is updated to the new location.
 
 After sourcing the script, the commands envhelp and varhelp can be used to get
 more information about available commands and variables respectively.
