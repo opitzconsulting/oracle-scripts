@@ -58,7 +58,7 @@ fi
 GV_OCENV_VERSION="2026-02-17"
 ## either "release" or "interim YYYY-MM-DD" with the timestamp when this script
 ## was last edited
-GV_OCENV_BUILD="interim 2026-11-11"
+GV_OCENV_BUILD="interim 2026-11-24"
 
 ################################################################################
 ## Environment support homogenization
