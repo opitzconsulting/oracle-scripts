@@ -58,7 +58,7 @@ fi
 GV_OCENV_VERSION="2026-02-17"
 ## either "release" or "interim YYYY-MM-DD" with the timestamp when this script
 ## was last edited
-GV_OCENV_BUILD="interim 2026-11-24"
+GV_OCENV_BUILD="interim 2026-11-26"
 
 ################################################################################
 ## Environment support homogenization
@@ -156,14 +156,21 @@ if [[ -d "${GV_SCRIPT_DIR}" ]]
   then
   GV_SQL_DIR=${GV_SCRIPT_DIR}/sql/
   GV_BIN_DIR=${GV_SCRIPT_DIR}/bin/
-  if [[ -d ${GV_BIN_DIR} ]]; then export PATH="${GV_BIN_DIR}:${PATH}"; fi
+  ## Check PATH first, otherwise repeated sourcing without TTY prepends it again
+  if [[ -d "${GV_BIN_DIR}" && ":${PATH}:" != *":${GV_BIN_DIR}:"* ]]
+  then
+    export PATH="${GV_BIN_DIR}:${PATH}"
+  fi
 fi
 
 GV_DB_BACKUP_CONFIG_DIR="${GV_SCRIPT_DIR}/backupconfig/"
 
 # On AIX, this allows the installation of GNU-Tools (and rlwrap) via
 # the IBM Open Source Toolbox
-if [[ -d "/opt/freeware/bin/" ]]; then export PATH="/opt/freeware/bin/:${PATH}"; fi
+if [[ -d "/opt/freeware/bin/" && ":${PATH}:" != *":/opt/freeware/bin/:"* ]]
+then
+  export PATH="/opt/freeware/bin/:${PATH}"
+fi
 
 if [[ -z "${GV_INITIAL_VARS_SAVED}" ]]
 then
@@ -216,7 +223,7 @@ usage: This script must be sourced, executing it will not be of any use.
 While sourcing the script it will set the environment of the active GRID_HOME
 (if one exists). If there is none, the environment will be \"empty\".
 
-This script will create a file "${HOME}/.ocenvrc" containing a line like this:
+This script will create a file "\${HOME}/.ocenvrc" containing a line like this:
 
 export GV_SCRIPT_DIR="/path/where/your/ocenv/file/is/located"
 
@@ -2967,7 +2974,8 @@ list_sids() {
       then
         ## Format-width for "COMMENT"-column adjusted for 12 (8+4) invisible format characters (see top of script)
         printf "%-5s  %-10s   %-16s %-25s             %s\n"  "${LV_TYPE}" "${LV_PROC_USER}" "${LV_SID}" "${LV_COMMENT}" "${LV_ORA_HOME}"
-        if [[ "${LV_TYPE}" != "asm" ]]
+        ## Without oratab entry the ORACLE_HOME is unknown, no alias possible
+        if [[ "${LV_TYPE}" != "asm" && -n "${LV_ORA_HOME}" ]]
         then
           generate_alias_for_sid "${LV_SID}" "${LV_ORA_HOME}"
           GV_DB_SID_LIST[${#GV_DB_SID_LIST[@]}]="${LV_SID}"

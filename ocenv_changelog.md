@@ -74,6 +74,11 @@ Changlog starts with changes after version 2024-08-23.
   when created
 - list_homes: ignore non-existing oraInst.loc files
 - list_listener: no errors if no listener is running
+- Repeated sourcing without TTY no longer adds the bin directory and
+  "/opt/freeware/bin/" to PATH again
+- Running instances without oratab entry: no error message and no alias
+  without ORACLE_HOME, "u" no longer tries to activate them
+- envhelp: show "${HOME}/.ocenvrc" literally instead of the expanded path
 - /etc/oratab: use only the first matching entry of an ORACLE_SID
 - get_running_sids: support ORACLE_SIDs containing "_"
 - pdbsql, pdbsqlcl: fix parameter handling, PDB name is optional if the CDB
