@@ -31,6 +31,34 @@ Changlog starts with changes after version 2024-08-23.
     unchanged, e.g. to test a copy of the script:
     `GV_UPDATE_OCENV_ALIAS=FALSE . /path/to/ocenv`
 - "u" (list_env) re-activates the previously selected instance environment
+- sta: check running databases for common misconfigurations
+  - Findings are listed as WARN or CRIT, the summary line "CHECKS" shows OK
+    (green), disabled (yellow) or the number of findings
+  - Disable the checks globally ("GV_STA_CHECKS_ENABLED") or per
+    DB_UNIQUE_NAME ("GV_STA_CHECKS_DISABLED_DBS") in .ocenvrc
+  - Accept findings per database in .ocenvrc with
+    "GV_STA_CHECKS_ACCEPTED_<DB_UNIQUE_NAME>", shown as OK (green) with the
+    hint "manually accepted"
+  - The SQL queries of all checks are executed with one SQL*Plus call before
+    the checks; SQL errors are listed as WARN
+  - Check "LIC_MGMT_PACK_ACCESS": control_management_pack_access must be
+    NONE on Standard Edition and XE/Free (CRIT), on Enterprise Edition other
+    values are listed as WARN (license for Diagnostics/Tuning Pack required)
+  - Check "LIC_INMEMORY": CRIT if inmemory_force is CELLMEMORY_LEVEL on
+    Exadata (In-Memory in the storage cells) or if inmemory_force is DEFAULT
+    or CELLMEMORY_LEVEL and inmemory_size is greater than 0
+  - Check "LIC_SQL_TUNING_SETS": CRIT on Standard Edition if SQL Tuning Sets
+    exist or the "Auto STS Capture Task" is enabled (all open containers);
+    not evaluated if the database is not open (e.g. MOUNTED standby)
+  - Check "LIC_ACTIVE_DATA_GUARD": WARN if dg_broker_start is TRUE and
+    _query_on_physical is not FALSE (the broker starts Redo Apply when a
+    physical standby is opened READ ONLY, which requires Active Data Guard)
+  - The summary line "CHECKS" refers to the new method "sta_checks_info" if
+    there are findings. It shows the findings per check with background,
+    remedies and license links, and the lines for .ocenvrc to accept the open
+    findings or disable the checks for the database
+  - Findings are wrapped at the terminal width (not in pipes), following
+    lines are indented below the message
 - Running instances without oratab entry and without CRS registration get
   their ORACLE_HOME from the environment of the smon process ("ps eww",
   Linux and AIX), so an alias is created and "myoraenv" works for them
