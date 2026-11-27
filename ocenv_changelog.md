@@ -28,6 +28,14 @@ Changlog starts with changes after version 2024-08-23.
 - Update the alias "ocenv" in .bashrc if it points to another location of the
   script (e.g. after renaming or moving it)
 - "u" (list_env) re-activates the previously selected instance environment
+- Running instances without oratab entry and without CRS registration get
+  their ORACLE_HOME from the environment of the smon process ("ps eww",
+  Linux and AIX), so an alias is created and "myoraenv" works for them
+  - Only possible for instances of the current OS user; the home is only
+    used if it contains "bin/oracle"
+- Add variable GV_ORA_HOME_LIST with the paths of all ORACLE_HOMEs found by
+  the last "list_homes" call
+- Document GV_DB_SID_LIST and GV_ORA_HOME_LIST in "varhelp"
 - read_proxy: `<ENTER>` keeps the current HTTPS_PROXY, a single space clears it
 - Document "list_pdbs", "list_user_sessions" and "exec_on_all_sids" in
   "envhelp"
