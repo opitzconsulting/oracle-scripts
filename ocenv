@@ -844,11 +844,14 @@ crsctl_stat_res() {
     LV_ATTRLIST="${LV_ATTRLIST},${LV_FILTER_FIELD}"
   fi
   local LV_CRSCTL_OUTPUT
-  LV_CRSCTL_OUTPUT="$("${GV_GRID_HOME}"/bin/crsctl stat res -n "${HOSTNAME%%.*}" -p -attr "${LV_ATTRLIST}" | grep -v "^CRS-")"
+  ## No "-attr": crsctl 11.2 does not support it (parse error, RC 1), the
+  ## attributes are filtered in awk
+  LV_CRSCTL_OUTPUT="$("${GV_GRID_HOME}"/bin/crsctl stat res -n "${HOSTNAME%%.*}" -p | grep -v "^CRS-")"
   echo "${LV_CRSCTL_OUTPUT}" | awk -F "="   \
     -v "gv_type=${LV_TYPE}"                 \
     -v "gv_filter_field=${LV_FILTER_FIELD}" \
     -v "gv_filter_value=${LV_FILTER_VALUE}" \
+    -v "gv_attrlist=${LV_ATTRLIST}"         \
     '
     function write_section(){
       if ( gv_section_found == 0 ) {
@@ -862,6 +865,13 @@ crsctl_stat_res() {
     BEGIN {
       gv_section_type_found=1;
       gv_section_found=1;
+      lv_count = split(gv_attrlist, lv_attrs, ",");
+      for (lv_index = 1; lv_index <= lv_count; lv_index++) {
+        gv_wanted[lv_attrs[lv_index]] = 1;
+      }
+    }
+    $0 != "" && !($1 in gv_wanted) {
+      next;
     }
     {
       if ( $1 == "NAME" ) {
@@ -977,6 +987,12 @@ myoraenv() {
   if [[ -z "${LV_ORACLE_HOME}" ]]
   then
     LV_ORACLE_HOME=$(grep -m1 "^${LV_ORACLE_SID}:" /etc/oratab 2>/dev/null | cut -d":" -f2)
+  fi
+  if [[ -z "${LV_ORACLE_HOME}" ]] && is_rac
+  then
+    ## RAC: oratab often contains the DB_NAME instead of the instance name
+    ## (ORCL instead of ORCL1), like in list_sids
+    LV_ORACLE_HOME=$(grep -m1 "^${LV_ORACLE_SID%?}:" /etc/oratab 2>/dev/null | cut -d":" -f2)
   fi
   if [[ -z "${LV_ORACLE_HOME}" ]]
   then

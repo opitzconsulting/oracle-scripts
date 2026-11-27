@@ -71,6 +71,13 @@ Changlog starts with changes after version 2024-08-23.
 
 ### Fixes
 
+- Grid Infrastructure 11.2: CRS resources were not found, because crsctl
+  11.2 does not support "-attr" (parse error). "crsctl_stat_res" now reads
+  all attributes and filters them itself. Affected: CRS databases in the
+  environment list, DB_UNIQUE_NAME aliases, "myoraenv" and the ASM SID if
+  ASM is not running
+- myoraenv: on RAC, use the oratab entry of the database (ORCL for ORCL1) if
+  the instance has no own entry, like the environment list
 - asmdu: no longer closes the shell if no ASM instance is running
 - Unsupported OS: abort sourcing with "return" instead of closing the shell
 - clroraenv: also reset ORACLE_UNQNAME, LIBPATH and LD_LIBRARY_PATH
