@@ -27,6 +27,9 @@ Changlog starts with changes after version 2024-08-23.
   version banner and "envstatus"
 - Update the alias "ocenv" in .bashrc if it points to another location of the
   script (e.g. after renaming or moving it)
+  - GV_UPDATE_OCENV_ALIAS="FALSE" (environment or .ocenvrc) keeps .bashrc
+    unchanged, e.g. to test a copy of the script:
+    `GV_UPDATE_OCENV_ALIAS=FALSE . /path/to/ocenv`
 - "u" (list_env) re-activates the previously selected instance environment
 - Running instances without oratab entry and without CRS registration get
   their ORACLE_HOME from the environment of the smon process ("ps eww",
