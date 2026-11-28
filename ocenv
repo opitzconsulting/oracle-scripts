@@ -2252,12 +2252,65 @@ is_db_running() {
   ps -ef | grep -q -E -w "(ora|xe|db)_smon_${LV_ORACLE_SID}"
 }
 ################################################################################
+# Print the output of "ps ewww <pid>" executed with the GID of the process as
+# effective GID ("sg", Linux only). On Linux the environment of a process is
+# only readable if the real, effective and saved UID of the process match the
+# UID of the reader and its real, effective and saved GID match the effective
+# GID of the reader. Supplementary groups are not sufficient.
+# "sg" is only used if it does not ask for a password: the user must be a
+# member of the group in the group database (the check of "sg") or have it as
+# primary group in the passwd database. As additional protection "sg" runs
+# without controlling terminal ("setsid") and with stdin from /dev/null.
+# Returns 1 without calling "sg" if the preconditions are not met, e.g. if
+# the GIDs of the process differ (setgid oracle binary with role separation).
+#
+# Parameter 1: PID
+################################################################################
+ps_ewww_with_process_gid() {
+  local LC_PID="${1}"
+  local LV_USER LV_GID LV_GROUP
+  [[ "${GV_OS_TYPE}" == "Linux" && "${LC_PID}" =~ ^[0-9]+$ ]] || return 1
+  command -v sg >/dev/null 2>&1 || return 1
+  command -v setsid >/dev/null 2>&1 || return 1
+  ## sg is not needed if the process already has the effective GID of the
+  ## current shell
+  LV_GID="$(ps -o ruid=,euid=,suid=,rgid=,egid=,sgid= -p "${LC_PID}" 2>/dev/null \
+    | awk -v v_uid="$(id -u)" -v v_egid="$(id -g)" '
+      NF == 6 && $1 == v_uid && $2 == v_uid && $3 == v_uid \
+        && $4 == $5 && $4 == $6 && $4 != v_egid {
+        print $4;
+        exit;
+      }')"
+  [[ -n "${LV_GID}" ]] || return 1
+  LV_USER="$(id -un)"
+  LV_GROUP="$(getent group "${LV_GID}" 2>/dev/null \
+    | awk -F: -v v_user="${LV_USER}" \
+        -v v_passwd_gid="$(getent passwd "${LV_USER}" 2>/dev/null | cut -d: -f4)" '
+      {
+        v_member = ($3 == v_passwd_gid);
+        v_count = split($4, a_members, ",");
+        for (v_idx = 1; v_idx <= v_count; v_idx++) {
+          if (a_members[v_idx] == v_user) {
+            v_member = 1;
+          }
+        }
+        if (v_member && $1 != "") {
+          print $1;
+        }
+        exit;
+      }')"
+  [[ -n "${LV_GROUP}" ]] || return 1
+  setsid sg "${LV_GROUP}" -c "ps ewww ${LC_PID}" </dev/null 2>/dev/null
+}
+################################################################################
 # Print the ORACLE_HOME of a running instance from the environment of its
-# smon process ("ps eww", Linux and AIX). The environment of a process is only
-# readable for its OS user (Linux: also its primary group). The working
-# directory or the binary of the process are not used, they contain the
-# physical path, which differs from oratab and inventory if the ORACLE_HOME
-# path contains a symbolic link.
+# smon process ("ps ewww", Linux and AIX; on AIX "eww" truncates at LINE_MAX
+# characters, Linux treats "www" like "ww"). The environment of a process is
+# only readable for its OS user (Linux: also with the GID of the process as
+# effective GID, see ps_ewww_with_process_gid). The working directory or the
+# binary of the process are not used, they contain the physical path, which
+# differs from oratab and inventory if the ORACLE_HOME path contains a
+# symbolic link.
 # Only database homes are supported: the home must contain "bin/oracle".
 # Returns 1 if the instance is not running, the variable is not readable or
 # the home contains no oracle binary.
@@ -2266,6 +2319,18 @@ is_db_running() {
 ################################################################################
 get_oracle_home_from_process() {
   local LV_ORACLE_SID LV_PID LV_ORACLE_HOME
+  ## The environment follows the command, separated by blanks. ORACLE_HOME
+  ## must not contain blanks on Unix anyway.
+  # shellcheck disable=SC2016 # awk program, $v_field is an awk expression
+  local LC_AWK_ORACLE_HOME='
+    {
+      for (v_field = 1; v_field <= NF; v_field++) {
+        if (sub(/^ORACLE_HOME=/, "", $v_field) && $v_field != "") {
+          print $v_field;
+          exit;
+        }
+      }
+    }'
   LV_ORACLE_SID="${1}"
   [[ -n "${LV_ORACLE_SID}" ]] || return 1
   LV_PID="$(ps -eo pid,args | awk -v v_sid="${LV_ORACLE_SID}" '
@@ -2274,17 +2339,11 @@ get_oracle_home_from_process() {
       exit;
     }')"
   [[ -n "${LV_PID}" ]] || return 1
-  ## The environment follows the command, separated by blanks. ORACLE_HOME
-  ## must not contain blanks on Unix anyway.
-  LV_ORACLE_HOME="$(ps eww "${LV_PID}" 2>/dev/null | awk '
-    {
-      for (v_field = 1; v_field <= NF; v_field++) {
-        if (sub(/^ORACLE_HOME=/, "", $v_field) && $v_field != "") {
-          print $v_field;
-          exit;
-        }
-      }
-    }')"
+  LV_ORACLE_HOME="$(ps ewww "${LV_PID}" 2>/dev/null | awk "${LC_AWK_ORACLE_HOME}")"
+  if [[ -z "${LV_ORACLE_HOME}" ]]
+  then
+    LV_ORACLE_HOME="$(ps_ewww_with_process_gid "${LV_PID}" | awk "${LC_AWK_ORACLE_HOME}")"
+  fi
   [[ -n "${LV_ORACLE_HOME}" && -x "${LV_ORACLE_HOME}/bin/oracle" ]] || return 1
   echo "${LV_ORACLE_HOME}"
 }

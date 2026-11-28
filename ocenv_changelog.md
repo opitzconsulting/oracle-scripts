@@ -63,10 +63,19 @@ Changlog starts with changes after version 2024-08-23.
   - Findings are wrapped at the terminal width (not in pipes), following
     lines are indented below the message
 - Running instances without oratab entry and without CRS registration get
-  their ORACLE_HOME from the environment of the smon process ("ps eww",
+  their ORACLE_HOME from the environment of the smon process ("ps ewww",
   Linux and AIX), so an alias is created and "myoraenv" works for them
   - Only possible for instances of the current OS user; the home is only
     used if it contains "bin/oracle"
+  - "ewww" instead of "eww": on AIX "eww" truncates the output at LINE_MAX
+    characters, the environment of Oracle processes is often longer
+  - Linux: if the GID of the process is only a supplementary group of the
+    user, the environment is read via `sg GROUP`. "sg" is only called if
+    it does not ask for a password (member of the group in the group
+    database or primary group in passwd), without controlling terminal
+    ("setsid") and with stdin from /dev/null. Each call is logged by "sg"
+    to syslog. Not possible if the oracle binary is setgid to another group
+    (role separation, e.g. "asmadmin")
 - Add variable GV_ORA_HOME_LIST with the paths of all ORACLE_HOMEs found by
   the last "list_homes" call
 - Document GV_DB_SID_LIST and GV_ORA_HOME_LIST in "varhelp"
