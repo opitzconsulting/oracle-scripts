@@ -58,7 +58,7 @@ fi
 GV_OCENV_VERSION="2026-02-17"
 ## either "release" or "interim YYYY-MM-DD" with the timestamp when this script
 ## was last edited
-GV_OCENV_BUILD="interim 2026-11-27"
+GV_OCENV_BUILD="interim 2026-11-28"
 
 ################################################################################
 ## Environment support homogenization
@@ -2723,6 +2723,7 @@ GC_STA_CHECKS=(
   sta_check_lic_mgmt_pack_access
   sta_check_lic_inmemory
   sta_check_lic_sql_tuning_sets
+  sta_check_lic_sql_tuning_advisor
   sta_check_lic_active_data_guard
 )
 
@@ -3070,6 +3071,80 @@ Drop a SQL Tuning Set:
 License information (Feature Availability by Edition):
   https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html
   https://mikedietrichde.com/2017/01/26/gather-sql-statements-from-awr-and-cursor-cache-without-need-for-diag-and-tuning-packs/
+EOT
+}
+
+################################################################################
+# License check of the Automatic SQL Tuning Advisor
+#   Standard Edition: CRIT if the automated maintenance task client
+#   "sql tuning advisor" is enabled (in any open container). The SQL Tuning
+#   Advisor is part of the Tuning Pack, which cannot be licensed on SE.
+#   Other editions: OK. On Enterprise Edition the usage is covered by
+#   LIC_MGMT_PACK_ACCESS (control_management_pack_access).
+# The data dictionary views are queried with dynamic SQL in PL/SQL: CDB_ view
+# first (all open containers), DBA_ view if it does not exist (11.2). The value
+# is NOT_AVAILABLE if neither can be queried, e.g. on a MOUNTED standby. A not
+# available value is no finding.
+################################################################################
+sta_check_lic_sql_tuning_advisor_sql() {
+  cat <<EOT
+DECLARE
+  v_count NUMBER;
+BEGIN
+  BEGIN
+    EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM cdb_autotask_client WHERE client_name = ''sql tuning advisor'' AND status = ''ENABLED''' INTO v_count;
+  EXCEPTION
+    WHEN OTHERS THEN
+      BEGIN
+        EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM dba_autotask_client WHERE client_name = ''sql tuning advisor'' AND status = ''ENABLED''' INTO v_count;
+      EXCEPTION
+        WHEN OTHERS THEN
+          v_count := NULL;
+      END;
+  END;
+  DBMS_OUTPUT.PUT_LINE('STA'||'DATA::SQL_TUNING_ADVISOR_ENABLED::'||NVL(TO_CHAR(v_count), 'NOT_AVAILABLE'));
+END;
+/
+EOT
+}
+sta_check_lic_sql_tuning_advisor() {
+  local LC_CHECK_ID="LIC_SQL_TUNING_ADVISOR"
+  local LV_EDITION LV_ENABLED
+  if ! LV_EDITION="$(get_sta_check_db_edition)"
+  then
+    sta_check_add_finding "${LC_CHECK_ID}" "WARN" "Edition could not be determined"
+    return 0
+  fi
+  if [[ "${LV_EDITION}" != "SE" ]]
+  then
+    return 0
+  fi
+  if ! LV_ENABLED="$(get_sta_check_data SQL_TUNING_ADVISOR_ENABLED)" \
+     || [[ ! "${LV_ENABLED}" =~ ^([0-9]+|NOT_AVAILABLE)$ ]]
+  then
+    sta_check_add_finding "${LC_CHECK_ID}" "WARN" "Automatic SQL Tuning Advisor task could not be determined"
+    return 0
+  fi
+  if [[ "${LV_ENABLED}" =~ ^[0-9]+$ && "${LV_ENABLED}" -gt 0 ]]
+  then
+    sta_check_add_finding "${LC_CHECK_ID}" "CRIT" "Automatic SQL Tuning Advisor is enabled (${LV_ENABLED} container(s)), Tuning Pack cannot be licensed on SE, disable it with DBMS_AUTO_TASK_ADMIN.DISABLE('sql tuning advisor', NULL, NULL)"
+  fi
+}
+sta_check_lic_sql_tuning_advisor_info() {
+  cat <<'EOT'
+The SQL Tuning Advisor (DBMS_SQLTUNE) is part of the Tuning Pack, an option
+of the Enterprise Edition. It cannot be licensed on Standard Edition. The
+automated maintenance task "sql tuning advisor" runs it every night in the
+maintenance window (task SYS_AUTO_SQL_TUNING_TASK). It is enabled by
+default, also on Standard Edition.
+
+Disable the task (in every container where it is enabled):
+  EXEC DBMS_AUTO_TASK_ADMIN.DISABLE('sql tuning advisor', NULL, NULL);
+Show the status (11.2: DBA_AUTOTASK_CLIENT without CON_ID):
+  SELECT con_id, client_name, status FROM cdb_autotask_client ORDER BY 1, 2;
+
+License information (Feature Availability by Edition):
+  https://docs.oracle.com/en/database/oracle/oracle-database/19/dblic/Licensing-Information.html
 EOT
 }
 

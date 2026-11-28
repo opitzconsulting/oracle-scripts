@@ -50,6 +50,9 @@ Changlog starts with changes after version 2024-08-23.
   - Check "LIC_SQL_TUNING_SETS": CRIT on Standard Edition if SQL Tuning Sets
     exist or the "Auto STS Capture Task" is enabled (all open containers);
     not evaluated if the database is not open (e.g. MOUNTED standby)
+  - Check "LIC_SQL_TUNING_ADVISOR": CRIT on Standard Edition if the
+    automated maintenance task "sql tuning advisor" (Tuning Pack) is enabled
+    (all open containers); not evaluated if the database is not open
   - Check "LIC_ACTIVE_DATA_GUARD": WARN if dg_broker_start is TRUE and
     _query_on_physical is not FALSE (the broker starts Redo Apply when a
     physical standby is opened READ ONLY, which requires Active Data Guard)
