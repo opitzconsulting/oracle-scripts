@@ -53,6 +53,9 @@ Changlog starts with changes after version 2024-08-23.
   - Check "LIC_SQL_TUNING_ADVISOR": CRIT on Standard Edition if the
     automated maintenance task "sql tuning advisor" (Tuning Pack) is enabled
     (all open containers); not evaluated if the database is not open
+    - Uses DBA_AUTOTASK_WINDOW_CLIENTS instead of DBA_AUTOTASK_CLIENT, which
+      evaluates the scheduler log and can take minutes on databases with a
+      large SCHEDULER$_EVENT_LOG
   - Check "LIC_ACTIVE_DATA_GUARD": WARN if dg_broker_start is TRUE and
     _query_on_physical is not FALSE (the broker starts Redo Apply when a
     physical standby is opened READ ONLY, which requires Active Data Guard)
