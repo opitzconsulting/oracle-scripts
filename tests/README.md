@@ -109,7 +109,7 @@ into the container file system. Stubs replace the external commands:
 | `05_environment.bats` | homes, instances, listeners, aliases without GI |
 | `06_grid_infrastructure.bats` | GI/RAC, `crsctl_stat_res`, `myoraenv` with CRS |
 | `07_sql.bats` | `exec_sql_data`, `get_sid_info`, `sta`, PDBs |
-| `08_scenario_listings.bats` | reference lists of all scenarios |
+| `08_scenario_listings.bats` | reference lists of all scenarios, no duplicate aliases |
 | `09_test_tools.bats` | self test of smoke test, `collect_fixture.sh`, `anonymize_fixture.sh` |
 
 ## Adding a scenario from a real server

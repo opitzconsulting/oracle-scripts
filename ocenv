@@ -3697,13 +3697,17 @@ generate_alias_for_dbuniquename() {
     # shellcheck disable=2139,2086
     alias ${LV_DB_UNIQUE_NAME}="clroraenv; myoraenv '${LV_SID}'; sta"
     GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_DB_UNIQUE_NAME}"
-    # shellcheck disable=2139,2086
-    alias ${LV_DB_UNIQUE_NAME_LC}="clroraenv; myoraenv '${LV_SID}'; sta"
-    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_DB_UNIQUE_NAME_LC}"
+    ## A lower case DB_UNIQUE_NAME needs no second alias
+    if [[ "${LV_DB_UNIQUE_NAME_LC}" != "${LV_DB_UNIQUE_NAME}" ]]
+    then
+      # shellcheck disable=2139,2086
+      alias ${LV_DB_UNIQUE_NAME_LC}="clroraenv; myoraenv '${LV_SID}'; sta"
+      GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_DB_UNIQUE_NAME_LC}"
+    fi
   fi
 }
 generate_alias_for_sid() {
-  local LV_SID LV_ORA_HOME LV_TNS_ADMIN LV_SID_LC
+  local LV_SID LV_ORA_HOME LV_TNS_ADMIN LV_SID_LC LV_ALIAS_CMD
   LV_SID="$1"
   LV_ORA_HOME="$2"
   LV_TNS_ADMIN="$3"
@@ -3718,18 +3722,18 @@ generate_alias_for_sid() {
   ## get_sid_info cannot read it from the instance (e.g. because it's not running)
   if [[ -n "${GV_GRID_HOME}" ]]
   then
-    # shellcheck disable=2139,2086
-    alias ${LV_SID}="clroraenv; myoraenv '${LV_SID}'; sta"
-    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
-    # shellcheck disable=2139,2086
-    alias ${LV_SID_LC}="clroraenv; myoraenv '${LV_SID}'; sta"
-    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID_LC}"
+    LV_ALIAS_CMD="clroraenv; myoraenv '${LV_SID}'; sta"
   else
+    LV_ALIAS_CMD="clroraenv; myoraenv_simple '${LV_SID}' '${LV_ORA_HOME}' '${LV_TNS_ADMIN}'; sta"
+  fi
+  # shellcheck disable=2139,2086
+  alias ${LV_SID}="${LV_ALIAS_CMD}"
+  GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
+  ## A lower case SID needs no second alias
+  if [[ "${LV_SID_LC}" != "${LV_SID}" ]]
+  then
     # shellcheck disable=2139,2086
-    alias ${LV_SID}="clroraenv; myoraenv_simple '${LV_SID}' '${LV_ORA_HOME}' '${LV_TNS_ADMIN}'; sta"
-    GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID}"
-    # shellcheck disable=2139,2086
-    alias ${LV_SID_LC}="clroraenv; myoraenv_simple '${LV_SID}' '${LV_ORA_HOME}' '${LV_TNS_ADMIN}'; sta"
+    alias ${LV_SID_LC}="${LV_ALIAS_CMD}"
     GV_ALIAS_LIST[${#GV_ALIAS_LIST[@]}]="${LV_SID_LC}"
   fi
 }

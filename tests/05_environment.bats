@@ -187,6 +187,15 @@ run_listing() {
 	refute_line --partial "UNEXPECTED"
 }
 
+@test "list: a lower case SID gets one alias, no duplicate in GV_ALIAS_LIST" {
+	echo "lower1:${GC_DB_HOME}:N" >> "${GV_TEST_ROOT}/etc/oratab"
+	run_listing \
+		'printf "ALIAS %s\n" "${GV_ALIAS_LIST[@]}" | sort | uniq -d | sed "s/^/DUP /"' \
+		'alias lower1 >/dev/null && echo "ALIAS_OK lower1"'
+	assert_line "ALIAS_OK lower1"
+	refute_line --partial "DUP "
+}
+
 @test "alias: SID alias sets the instance environment" {
 	ocenv_run tty \
 		'ORCL >/dev/null' \

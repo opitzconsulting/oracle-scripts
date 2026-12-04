@@ -716,6 +716,17 @@ run_adg_check() {
 
 GC_ADG_FINDING="  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start is TRUE and _query_on_physical is not FALSE, opening a physical standby READ ONLY starts Real-Time Query (Active Data Guard license required)"
 
+## Real data: 12.1.0.1 Standard Edition with the automatic task enabled
+@test "sta check LIC_SQL_TUNING_ADVISOR: CRIT on scenario host20 (12.1 SE)" {
+	setup_ocenv_test "${BATS_TEST_TMPDIR}/host20"
+	load_scenario host20
+	ocenv_run notty 'myoraenv db01' 'sta'
+	assert_success
+	strip_ansi_from_output
+	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
+	assert_line "  CRIT LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor is enabled (1 container(s)), Tuning Pack cannot be licensed on SE, disable it with ${GC_STA_TASK_DISABLE}"
+}
+
 @test "sta check LIC_ACTIVE_DATA_GUARD: OK cases" {
 	local LV_CASE
 	for LV_CASE in "TRUE FALSE" "FALSE TRUE" "FALSE NOT_AVAILABLE" "FALSE"

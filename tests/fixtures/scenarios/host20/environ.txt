@@ -1,0 +1,1 @@
+ora_smon_db01 ORACLE_HOME=/opt/oracle/product/12.1.0/dbhome_1
