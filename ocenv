@@ -176,7 +176,7 @@ if [[ -z "${GV_INITIAL_VARS_SAVED}" ]]
 then
   export GC_ORIGINAL_SQLPATH_PRE_ENVLOAD="${SQLPATH}"
   export GC_ORIGINAL_ORACLE_PATH_PRE_ENVLOAD="${ORACLE_PATH}"
-  if ! (echo "${PATH}" | grep -q "/usr/local/bin")
+  if ! (echo "${PATH}" | grep "/usr/local/bin" >/dev/null)
   then
     export PATH="${PATH}:/usr/local/bin"
   fi
@@ -850,7 +850,7 @@ is_rac() {
       return 1
     fi
   else
-    ps -ef | grep -v grep | grep -q crsd.bin
+    ps -ef | grep -v grep | grep crsd.bin >/dev/null
     return $?
   fi
 }
@@ -948,7 +948,7 @@ crsctl_stat_res() {
   fi
   LV_FILTER_FIELD="${3}"
   LV_FILTER_VALUE="${4}"
-  if [[ -n "${LV_FILTER_FIELD}" ]] && ! echo "${LV_ATTRLIST}" | grep -qw "${LV_FILTER_FIELD}"
+  if [[ -n "${LV_FILTER_FIELD}" ]] && ! echo "${LV_ATTRLIST}" | grep -w "${LV_FILTER_FIELD}" >/dev/null
   then
     LV_ATTRLIST="${LV_ATTRLIST},${LV_FILTER_FIELD}"
   fi
@@ -1887,7 +1887,7 @@ edf() {
   local LV_THRESHOLD_CRIT=95
   local LV_THRESHOLD_WARN=85
 
-  if [[ "${GV_OS_TYPE}" == "AIX" ]] && ! (command which df 2>/dev/null| grep -q "/opt/freeware/")
+  if [[ "${GV_OS_TYPE}" == "AIX" ]] && ! (command which df 2>/dev/null| grep "/opt/freeware/" >/dev/null)
   then
     local LV_DF="df -Pg"
   else
@@ -2311,7 +2311,7 @@ get_running_sids() {
 is_db_running() {
   local LV_ORACLE_SID
   LV_ORACLE_SID=$1
-  ps -ef | grep -q -E -w "(ora|xe|db)_smon_${LV_ORACLE_SID}"
+  ps -ef | grep -E -w "(ora|xe|db)_smon_${LV_ORACLE_SID}" >/dev/null
 }
 ################################################################################
 # Print the output of "ps ewww <pid>" executed with the GID of the process as
@@ -2416,7 +2416,7 @@ is_asm_running() {
   [[ -n "${GV_ASM_SID}" ]] || return 1
   # No Index for the array, we only use the first hit
   # include a backslash in the RegExp to escape the "+" of the ASM SID
-  ps -ef | grep -q -E -w "(asm)_smon_\\${GV_ASM_SID}"
+  ps -ef | grep -E -w "(asm)_smon_\\${GV_ASM_SID}" >/dev/null
 }
 ################################################################################
 # Execute an SQL statement against the current database.
@@ -3813,7 +3813,7 @@ list_homes() {
 }
 mystat() {
   local LV_TARGET="${1}"
-  if [[ "${GV_OS_TYPE}" == "AIX" ]] && ! (command which stat 2>/dev/null| grep -q "/opt/freeware/")
+  if [[ "${GV_OS_TYPE}" == "AIX" ]] && ! (command which stat 2>/dev/null| grep "/opt/freeware/" >/dev/null)
   then
     istat "${LV_TARGET}" | awk '/Owner/{split($2, v_a, "[()]"); print v_a[2]; }'
   else
@@ -3961,7 +3961,7 @@ list_sids() {
         local LV_COMMENT
         LV_COMMENT="(crs,${GV_T_GREEN}up${GV_CCLR})"
         ## Check if LV_INST_NAME is found in running instances
-        if ! echo "${LV_PROC_LIST}" | grep -Eq ",[[:alpha:]]+_smon_${LV_INST_NAME}$"
+        if ! echo "${LV_PROC_LIST}" | grep -E ",[[:alpha:]]+_smon_${LV_INST_NAME}$" >/dev/null
         then
           LV_COMMENT="(crs,${GV_T_RED}down${GV_CCLR})"
         fi
@@ -4054,7 +4054,7 @@ list_sids() {
     local LV_COMMENT="(oratab,${GV_T_RED}down${GV_CCLR})"
     if [[ "${LV_SID}" != "-MGMTDB" ]]
     then
-      if echo "${LV_SID}" | grep -q "^\+ASM"
+      if echo "${LV_SID}" | grep "^\+ASM" >/dev/null
       then
         LV_TYPE="asm"
         LV_HOME_OWNER=""

@@ -164,6 +164,10 @@ Changlog starts with changes after version 2024-08-23.
 - Generated login.sql no longer contains leading blanks and duplicate lines
 - Fix name of config file in error message for GV_DEFAULT_ENV_NAME
 - Fix help text for GV_CUSTOM_LOGIN_SQL and hint for GV_SCRIPT_DIR
+- Process and string checks with "grep" no longer use "grep -q" in pipes:
+  if the calling shell has "set -o pipefail", the writing command ("ps",
+  "echo") could get SIGPIPE and a match was reported as failure, e.g. a
+  running instance as stopped (ShellCheck 0.12.0, SC2337)
 
 ## 2026-02-17
 
