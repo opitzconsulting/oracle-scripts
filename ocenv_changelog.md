@@ -6,6 +6,12 @@ Changlog starts with changes after version 2024-08-23.
 
 ### New features
 
+- SQL*Plus: login.sql sets LINESIZE to the width of the terminal (200 if
+  stdin or stdout of SQL*Plus is no terminal), also after CONNECT
+  - "@cols" adjusts LINESIZE after resizing the terminal window
+  - Generated files in GV_SQL_DIR: cols.sql, cols_tmp.sql, set_linesize.sh
+  - GV_SKIP_DETECT_LINESIZE="TRUE" (.ocenvrc) keeps LINESIZE 200, the files
+    are created anyway and "@cols" can be called manually
 - Add "adrci_show_control" method
   - Shows purge policies, last purge times and size of all ADR_HOMEs in an
     ADR_BASE (default: ADR_BASE of the current environment)
@@ -114,6 +120,8 @@ Changlog starts with changes after version 2024-08-23.
 - Reduce calls of external tools (crsstat, asmdu, edu, string handling)
 - Remove check for multiple ASM instances in /etc/oratab
 - Move the TODO comments from the script header into TODO.md
+- GV_CUSTOM_LOGIN_SQL: a relative path is relative to GV_SQL_DIR (before:
+  relative to the current directory while sourcing)
 
 ### Fixes
 
