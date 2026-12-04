@@ -94,7 +94,10 @@ Changlog starts with changes after version 2024-08-23.
 
 ### Changes
 
-- Bash 4 is required now, sourcing aborts in older versions
+- Bash 3.2 or newer is required now, sourcing aborts in older versions
+  - No Bash 4 features are used (case modification `${VAR,,}`/`${VAR^^}`,
+    `typeset -l`, associative arrays), new function "to_upper"
+  - The test suite also sources ocenv with Bash 3.2.51
 - Sourcing without TTY does not produce any output anymore (search for rlwrap
   and hint for missing script directory are skipped)
 - All messages and prompts are in English now

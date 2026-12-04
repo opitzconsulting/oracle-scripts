@@ -3,14 +3,17 @@
 # Run the ocenv test suite
 #
 # 1. shellcheck on the host (ocenv and test code)
-# 2. bats test suite in Docker containers (Oracle Linux 8 = bash 4.4 and
-#    Oracle Linux 9 = bash 5.1)
+# 2. bats test suite in Docker containers (Oracle Linux 8 = bash 4.4,
+#    Oracle Linux 9 = bash 5.1, Oracle Linux 8 with ocenv sourced by bash 3.2)
 #
-# Usage: tests/run_tests.sh [-i <image>]... [-f <regex>] [-s | -b]
-#   -i <image>  base image (repeatable), default: oraclelinux:8 oraclelinux:9
+# Usage: tests/run_tests.sh [-i <image>[+bash<x.y.z>]]... [-f <regex>] [-s | -b] [-v]
+#   -i <image>  base image (repeatable), "+bash<x.y.z>": ocenv is sourced by
+#               a Bash of that version built from source, default:
+#               oraclelinux:8 oraclelinux:9 oraclelinux:8+bash3.2.51
 #   -f <regex>  run only tests whose name matches the regex (bats --filter)
 #   -s          skip shellcheck
 #   -b          skip bats (shellcheck only)
+#   -v          show the output of the image builds (docker build)
 #
 # Exit code: 0 if all checks passed, 1 otherwise
 ################################################################################
@@ -24,10 +27,11 @@ GV_BASE_IMAGES=()
 GV_FILTER=""
 GV_SKIP_SHELLCHECK="FALSE"
 GV_SKIP_BATS="FALSE"
+GV_VERBOSE="FALSE"
 GV_FAILED_STEPS=()
 
 function print_usage() {
-	sed -n '9,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '9,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 function run_shellcheck() {
@@ -66,15 +70,42 @@ function run_shellcheck() {
 	fi
 }
 
+################################################################################
+# Build the test image and run bats in it.
+# Parameter 1: "<base image>" or "<base image>+bash<x.y.z>"
+################################################################################
 function run_bats_in_image() {
-	local LC_BASE_IMAGE="${1}"
-	local LC_TAG="${GC_IMAGE_PREFIX}:${LC_BASE_IMAGE//[:\/]/-}"
+	local LC_IMAGE_SPEC="${1}"
+	local LC_BASE_IMAGE="${LC_IMAGE_SPEC%%+*}"
+	local LC_TAG="${GC_IMAGE_PREFIX}:${LC_IMAGE_SPEC//[:\/+]/-}"
+	local LV_TEST_BASH=""
 	local LV_BATS_ARGS=()
-	echo "=== bats on ${LC_BASE_IMAGE}"
-	if ! docker build --quiet --build-arg "BASE_IMAGE=${LC_BASE_IMAGE}" \
-			 -f tests/docker/Dockerfile -t "${LC_TAG}" . >/dev/null
+	local LV_BUILD_ARGS=()
+	local LV_BUILD_RC=0
+	if [[ "${LC_IMAGE_SPEC}" == *+* ]]
 	then
-		GV_FAILED_STEPS+=("docker build ${LC_BASE_IMAGE}")
+		LV_TEST_BASH="${LC_IMAGE_SPEC#*+}"
+		if [[ ! "${LV_TEST_BASH}" =~ ^bash[0-9]+\.[0-9]+\.[0-9]+$ ]]
+		then
+			echo "Invalid image \"${LC_IMAGE_SPEC}\", expected <image>+bash<x.y.z>" 1>&2
+			GV_FAILED_STEPS+=("image ${LC_IMAGE_SPEC}")
+			return
+		fi
+		LV_TEST_BASH="${LV_TEST_BASH#bash}"
+	fi
+	echo "=== bats on ${LC_IMAGE_SPEC}"
+	LV_BUILD_ARGS=(--build-arg "BASE_IMAGE=${LC_BASE_IMAGE}"
+		--build-arg "OCENV_TEST_BASH=${LV_TEST_BASH}"
+		-f tests/docker/Dockerfile -t "${LC_TAG}" .)
+	if [[ "${GV_VERBOSE}" == "TRUE" ]]
+	then
+		docker build --progress=plain "${LV_BUILD_ARGS[@]}" || LV_BUILD_RC=$?
+	else
+		docker build --quiet "${LV_BUILD_ARGS[@]}" >/dev/null || LV_BUILD_RC=$?
+	fi
+	if [[ "${LV_BUILD_RC}" -ne 0 ]]
+	then
+		GV_FAILED_STEPS+=("docker build ${LC_IMAGE_SPEC}")
 		return
 	fi
 	if [[ -n "${GV_FILTER}" ]]
@@ -84,17 +115,18 @@ function run_bats_in_image() {
 	## MSYS_NO_PATHCONV: prevent Git Bash on Windows from converting /src/...
 	if ! MSYS_NO_PATHCONV=1 docker run --rm "${LC_TAG}" "${LV_BATS_ARGS[@]}" /src/tests
 	then
-		GV_FAILED_STEPS+=("bats ${LC_BASE_IMAGE}")
+		GV_FAILED_STEPS+=("bats ${LC_IMAGE_SPEC}")
 	fi
 }
 
-while getopts ":i:f:sbh" GV_OPTION
+while getopts ":i:f:sbvh" GV_OPTION
 do
 	case "${GV_OPTION}" in
 		i) GV_BASE_IMAGES+=("${OPTARG}") ;;
 		f) GV_FILTER="${OPTARG}" ;;
 		s) GV_SKIP_SHELLCHECK="TRUE" ;;
 		b) GV_SKIP_BATS="TRUE" ;;
+		v) GV_VERBOSE="TRUE" ;;
 		h) print_usage; exit 0 ;;
 		*) print_usage 1>&2; exit 1 ;;
 	esac
@@ -106,7 +138,7 @@ then
 fi
 if [[ "${#GV_BASE_IMAGES[@]}" -eq 0 ]]
 then
-	GV_BASE_IMAGES=(oraclelinux:8 oraclelinux:9)
+	GV_BASE_IMAGES=(oraclelinux:8 oraclelinux:9 oraclelinux:8+bash3.2.51)
 fi
 
 cd "${GC_REPO_DIR}" || exit 1

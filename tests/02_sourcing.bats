@@ -65,6 +65,18 @@ setup() {
 	assert_output ""
 }
 
+@test "bash: ocenv is sourced by the configured test Bash" {
+	if [[ -z "${GC_OCENV_TEST_BASH_VERSION}" ]]
+	then
+		skip "no test Bash configured (OCENV_TEST_BASH), Bash of the image is used"
+	fi
+	ocenv_run notty \
+		'echo "BASH ${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}.${BASH_VERSINFO[2]}"'
+	assert_success
+	assert_no_stderr
+	assert_output "BASH ${GC_OCENV_TEST_BASH_VERSION}"
+}
+
 @test "unsupported OS: sourcing returns 1 and does not exit the shell" {
 	GV_DRIVER_PRELUDE='uname() { echo "Darwin"; }'
 	ocenv_run notty 'echo "RC=$?"' 'echo "SHELL_STILL_ALIVE"'

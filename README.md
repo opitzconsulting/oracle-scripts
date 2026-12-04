@@ -14,7 +14,7 @@ In general these scripts should be licensed GPL-3.0 or later.
 
 | License          | OS compatibility | Required Shell |
 | ---------------- | ---------------- | -------------- |
-| GPL-3.0 or later | Linux, AIX       | Bash >= 4.0    |
+| GPL-3.0 or later | Linux, AIX       | Bash >= 3.2    |
 
 This script should be used by sourcing it directly or via .bashrc. When
 sourced in a session with a TTY, it will create an alias "ocenv" in the
@@ -26,7 +26,7 @@ more information about available commands and variables respectively.
 
 #### Requirements
 
-- Bash >= 4.0
+- Bash >= 3.2
 - GNU awk and GNU grep (also on AIX, e.g. via the IBM AIX Toolbox for Open
   Source Software in `/opt/freeware/bin`, which the script adds to the front
   of `PATH`)

@@ -248,6 +248,9 @@ install_bkup_api_stub() {
 #
 # Results are available via the bats variables status, output, lines and
 # stderr. Inside the driver GC_DRIVER_OCENV contains the path of ocenv.
+# The driver runs in GC_OCENV_TEST_BASH (e.g. Bash 3.2, set by the test
+# image), otherwise in "bash" from PATH. Code lines must not use Bash 4
+# features.
 ################################################################################
 ocenv_run() {
 	local LC_MODE="${1}"
@@ -286,7 +289,7 @@ ocenv_run() {
 		GC_OCENV_TEST_SCENARIO_DIR="${GV_TEST_SCENARIO_DIR}" \
 		GC_OCENV_TEST_LOG_DIR="${GV_TEST_LOG_DIR}" \
 		"${GV_DRIVER_ENV[@]}" \
-		bash --noprofile --norc "${LC_DRIVER}"
+		"${GC_OCENV_TEST_BASH:-bash}" --noprofile --norc "${LC_DRIVER}"
 }
 
 ################################################################################

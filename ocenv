@@ -7,9 +7,10 @@ if [[ -z "${BASH_VERSINFO}" ]]
 then
   echo "This script MUST be sourced from a current Bash shell"
   return 1
-elif [[ "${BASH_VERSINFO[0]}" -lt 4 ]]
+elif [[ "${BASH_VERSINFO[0]}" -lt 3 \
+  || ( "${BASH_VERSINFO[0]}" -eq 3 && "${BASH_VERSINFO[1]}" -lt 2 ) ]]
 then
-  echo "Bash version too old. This script cannot function in this version (${BASH_VERSION})."
+  echo "Bash version too old (${BASH_VERSION}). This script requires Bash 3.2 or newer."
   return 1
 fi
 
@@ -44,7 +45,8 @@ fi
 # Hints (for usage end enhancements)
 #  * This script is not for execution. It must be sourced to set the environment
 #  * This script should be sourceable in bash
-#    * Testing is mainly done on bash version 4 and above
+#    * Bash 3.2 or newer is required, no Bash 4 features (e.g. ${VAR,,},
+#      associative arrays). The test suite also runs in Bash 3.2
 #  * Sourcing the script without a working TTY must not produce any output
 #    * Allows usage in CRON-jobs
 #    * Allows sourcing in .profile/.bash_profile/.bashrc without breaking
@@ -197,6 +199,18 @@ then
   export GC_ORIGINAL_LIBPATH_PRE_ENVLOAD="${ORIGINAL_LIBPATH_PRE_ENVLOAD}"
   export GC_ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD="${ORIGINAL_LD_LIBRARY_PATH_PRE_ENVLOAD}"
 fi
+
+################################################################################
+# Pipeline-functions to convert stdin to lowercase/uppercase. Replace
+# ${VAR,,} and ${VAR^^}, which are not available in Bash 3.2. Defined early,
+# because the initialization code below uses them.
+################################################################################
+to_lower() {
+  tr '[:upper:]' '[:lower:]'
+}
+to_upper() {
+  tr '[:lower:]' '[:upper:]'
+}
 
 set_nls_env_vars() {
   if [[ -n "${GV_NLS_LANG}" ]]
@@ -603,7 +617,7 @@ then
   ## Keep the alias "ocenv" in .bashrc pointing to the current location of
   ## this script, e.g. after the script was renamed or moved. Disabled with
   ## GV_UPDATE_OCENV_ALIAS="FALSE", e.g. to test a copy of the script.
-  if [[ -f "${GV_SOURCED_SCRIPT}" && "${GV_UPDATE_OCENV_ALIAS^^}" != "FALSE" ]]
+  if [[ -f "${GV_SOURCED_SCRIPT}" && "$(to_upper <<< "${GV_UPDATE_OCENV_ALIAS}")" != "FALSE" ]]
   then
     LV_OCENV_ALIAS="alias ocenv='. \"${GV_SOURCED_SCRIPT}\"'"
     if ! grep -q "^alias ocenv=" ~/.bashrc 2>/dev/null
@@ -768,7 +782,7 @@ printf 'HOST /bin/sh "%s" "%s"\n@%s\n' \
 echo "SET LINESIZE 200" > "${GV_SQL_DIR}cols_tmp.sql"
 ## GV_SKIP_DETECT_LINESIZE="TRUE" keeps LINESIZE 200, the files above are
 ## created anyway, so "@cols" can be called manually
-if [[ "${GV_SKIP_DETECT_LINESIZE^^}" != "TRUE" ]]
+if [[ "$(to_upper <<< "${GV_SKIP_DETECT_LINESIZE}")" != "TRUE" ]]
 then
   ## Hide messages of HOST (e.g. SP2-0738 with "sqlplus -R")
   printf 'SET TERMOUT OFF\n@%s\nSET TERMOUT ON\n' "${GV_SQL_DIR}cols.sql" >> "${GV_SQL_DIR}/login.sql"
@@ -1139,7 +1153,7 @@ myoraenv() {
       export ORACLE_UNQNAME="${LV_DB_UNIQUE_NAME}"
     fi
     GV_DB_UNIQUE_NAME="${LV_DB_UNIQUE_NAME}"
-    GV_DB_UNIQUE_NAME_LC="${GV_DB_UNIQUE_NAME,,}"
+    GV_DB_UNIQUE_NAME_LC="$(to_lower <<< "${GV_DB_UNIQUE_NAME}")"
   fi
   ## Check if DBAASCLI exists, if so start background job to gather configuration
   gather_dbaascli_backup_config "${GV_DB_NAME}" "${ORACLE_SID}"
@@ -1825,8 +1839,7 @@ edu() {
   IFS=$'\n'
   if [[ $# -eq 0 || ( $# -eq 1 && -d "$1" ) ]]
   then
-    local LV_DIR LV_PREFIX LV_ELEM
-    local -A LV_MOUNT_POINTS
+    local LV_DIR LV_PREFIX LV_ELEM LV_MOUNT_POINTS
     LV_DIR="$(pwd -P)"
     if [[ $# -eq 1 ]]
     then
@@ -1835,14 +1848,13 @@ edu() {
     fi
     ## A direct sub-element is on another filesystem only if it is a mount
     ## point itself. Read all mount points once instead of calling "df" for
-    ## every element.
+    ## every element. Each mount point is enclosed in newlines, so it can be
+    ## matched as a whole line.
+    LV_MOUNT_POINTS=$'\n'"$(df -P 2>/dev/null | awk 'NR>1{print $NF}')"$'\n'
     while read -r LV_ELEM
     do
-      LV_MOUNT_POINTS["${LV_ELEM}"]=1
-    done <<< "$(df -P 2>/dev/null | awk 'NR>1{print $NF}')"
-    while read -r LV_ELEM
-    do
-      if [[ -n "${LV_ELEM}" && -z "${LV_MOUNT_POINTS["${LV_DIR%/}/${LV_ELEM}"]}" ]]
+      if [[ -n "${LV_ELEM}" \
+        && "${LV_MOUNT_POINTS}" != *$'\n'"${LV_DIR%/}/${LV_ELEM}"$'\n'* ]]
       then
         LV_FILEDIR_LIST[${#LV_FILEDIR_LIST[@]}]="${LV_PREFIX}${LV_ELEM}"
       fi
@@ -2079,7 +2091,7 @@ grplogs() {
   fi
   if [[ "${LV_MATCH_CASEINSENSITIVE}" == "yes" ]]
   then
-    LV_REGEXP="${1,,}"
+    LV_REGEXP="$(to_lower <<< "${1}")"
   else
     LV_REGEXP="$1"
   fi
@@ -2286,12 +2298,6 @@ in_list_index() {
 ################################################################################
 in_list() {
   in_list_index "$@" &>/dev/null
-}
-################################################################################
-# Pipeline-function to convert stdin to lowercase
-################################################################################
-to_lower() {
-  tr '[:upper:]' '[:lower:]'
 }
 ################################################################################
 # Quickly list all running instances
@@ -2515,7 +2521,7 @@ get_lsnr_tracefile(){
     return 1
   fi
   local LV_LSNR_NAME_LOWER
-  LV_LSNR_NAME_LOWER="${LV_LSNR_NAME,,}"
+  LV_LSNR_NAME_LOWER="$(to_lower <<< "${LV_LSNR_NAME}")"
   local LV_LSNR_STATUS
   if LV_LSNR_STATUS="$(set_ora_home_env "${LV_LSNR_ORA_HOME}"; "${ORACLE_HOME}/bin/lsnrctl" status "${LV_LSNR_NAME}")"
   then
@@ -2601,7 +2607,7 @@ get_sid_info() {
   unset GV_DB_VERSION         2>/dev/null
   unset GV_DB_VERSION_FULL    2>/dev/null
   unset GV_IS_CDB             2>/dev/null
-  GV_ORACLE_SID_LC="${ORACLE_SID,,}"
+  GV_ORACLE_SID_LC="$(to_lower <<< "${ORACLE_SID}")"
   export GV_ORACLE_SID_LC
 
   LV_ENV_VAR_QUERY="SET LINES 2000 PAGES 0 HEAD OFF FEEDBACK OFF
@@ -2684,7 +2690,7 @@ SELECT 'x' FROM dual"
     eval "$(echo "${LV_ENV_VAR_CMDS}" | grep '^export')"
     check_compatible_param_value
     # shellcheck disable=2153
-    GV_DB_UNIQUE_NAME_LC="${GV_DB_UNIQUE_NAME,,}"
+    GV_DB_UNIQUE_NAME_LC="$(to_lower <<< "${GV_DB_UNIQUE_NAME}")"
     export GV_DB_UNIQUE_NAME_LC
     local LV_BDUMP_ALERT="${GV_INSTANCE_BDUMP_DEST}/alert_${ORACLE_SID}.log"
     local LV_BDUMP_DRC="${GV_INSTANCE_BDUMP_DEST}/drc${ORACLE_SID}.log"
@@ -2862,7 +2868,8 @@ get_sta_check_base_sql() {
 # Parameter 1: DB_UNIQUE_NAME
 ################################################################################
 get_sta_check_db_key() {
-  local LV_KEY="${1^^}"
+  local LV_KEY
+  LV_KEY="$(to_upper <<< "${1}")"
   echo "${LV_KEY//[^A-Z0-9_]/_}"
 }
 
@@ -3004,7 +3011,7 @@ sta_check_lic_mgmt_pack_access() {
     sta_check_add_finding "${LC_CHECK_ID}" "WARN" "control_management_pack_access or edition could not be determined"
     return 0
   fi
-  LV_VALUE="${LV_VALUE^^}"
+  LV_VALUE="$(to_upper <<< "${LV_VALUE}")"
   if [[ "${LV_VALUE}" == "NONE" ]]
   then
     return 0
@@ -3064,7 +3071,7 @@ sta_check_lic_inmemory() {
     sta_check_add_finding "${LC_CHECK_ID}" "WARN" "inmemory_force, inmemory_size or Exadata cells could not be determined"
     return 0
   fi
-  LV_FORCE="${LV_FORCE^^}"
+  LV_FORCE="$(to_upper <<< "${LV_FORCE}")"
   case "${LV_FORCE}" in
     OFF|BASE_LEVEL|NOT_AVAILABLE)
       return 0
@@ -3421,7 +3428,7 @@ run_sta_checks() {
   then
     return 0
   fi
-  if [[ "${GV_STA_CHECKS_ENABLED^^}" == "FALSE" ]]
+  if [[ "$(to_upper <<< "${GV_STA_CHECKS_ENABLED}")" == "FALSE" ]]
   then
     echo "${LC_LABEL}${GV_B_YELLOW}disabled${GV_CCLR} (GV_STA_CHECKS_ENABLED in ~/.ocenvrc)"
     return 0
@@ -3455,7 +3462,7 @@ run_sta_checks() {
 
   LV_ACCEPTED_VAR="GV_STA_CHECKS_ACCEPTED_${LV_DB_KEY}"
   LV_ENTRY="${!LV_ACCEPTED_VAR}"
-  read -r -a LV_ACCEPTED_IDS <<< "${LV_ENTRY^^}"
+  read -r -a LV_ACCEPTED_IDS <<< "$(to_upper <<< "${LV_ENTRY}")"
   for LV_INDEX in "${!GV_STA_FINDINGS[@]}"
   do
     LV_FINDING="${GV_STA_FINDINGS[LV_INDEX]}"
@@ -3463,7 +3470,7 @@ run_sta_checks() {
     LV_FINDING="${LV_FINDING#*|}"
     LV_CHECK_ID="${LV_FINDING%%|*}"
     LV_MESSAGE="${LV_FINDING#*|}"
-    if in_list "${LV_CHECK_ID^^}" "${LV_ACCEPTED_IDS[@]}"
+    if in_list "$(to_upper <<< "${LV_CHECK_ID}")" "${LV_ACCEPTED_IDS[@]}"
     then
       GV_STA_FINDINGS[LV_INDEX]="ACCEPTED_${GV_STA_FINDINGS[LV_INDEX]}"
       (( LV_COUNT_ACCEPTED = LV_COUNT_ACCEPTED + 1 ))
@@ -3577,7 +3584,7 @@ sta_checks_info() {
           ;;
       esac
     done
-    LV_INFO_FUNCTION="sta_check_${LV_ID,,}_info"
+    LV_INFO_FUNCTION="sta_check_$(to_lower <<< "${LV_ID}")_info"
     if declare -F "${LV_INFO_FUNCTION}" >/dev/null
     then
       echo ""
@@ -3593,17 +3600,17 @@ sta_checks_info() {
     read -r -a LV_ACCEPT_IDS <<< "${!LV_ACCEPTED_VAR}"
     for LV_ENTRY in "${LV_ACCEPT_IDS[@]}"
     do
-      LV_ACCEPT_IDS_UC+=("${LV_ENTRY^^}")
+      LV_ACCEPT_IDS_UC+=("$(to_upper <<< "${LV_ENTRY}")")
     done
     for LV_FINDING in "${GV_STA_FINDINGS[@]}"
     do
       [[ "${LV_FINDING}" == ACCEPTED_* ]] && continue
       LV_FINDING="${LV_FINDING#*|}"
       LV_CHECK_ID="${LV_FINDING%%|*}"
-      if ! in_list "${LV_CHECK_ID^^}" "${LV_ACCEPT_IDS_UC[@]}"
+      if ! in_list "$(to_upper <<< "${LV_CHECK_ID}")" "${LV_ACCEPT_IDS_UC[@]}"
       then
         LV_ACCEPT_IDS+=("${LV_CHECK_ID}")
-        LV_ACCEPT_IDS_UC+=("${LV_CHECK_ID^^}")
+        LV_ACCEPT_IDS_UC+=("$(to_upper <<< "${LV_CHECK_ID}")")
       fi
     done
     echo ""
@@ -3675,7 +3682,7 @@ generate_alias_for_home() {
 generate_alias_for_dbuniquename() {
   local LV_DB_UNIQUE_NAME LV_DB_UNIQUE_NAME_LC LV_SID
   LV_DB_UNIQUE_NAME="$1"
-  LV_DB_UNIQUE_NAME_LC="${LV_DB_UNIQUE_NAME,,}"
+  LV_DB_UNIQUE_NAME_LC="$(to_lower <<< "${LV_DB_UNIQUE_NAME}")"
   LV_SID="$2"
   if [[ -z "${LV_DB_UNIQUE_NAME}" || -z "${LV_SID}" ]]
   then
@@ -3700,7 +3707,7 @@ generate_alias_for_sid() {
   LV_SID="$1"
   LV_ORA_HOME="$2"
   LV_TNS_ADMIN="$3"
-  LV_SID_LC="${LV_SID,,}"
+  LV_SID_LC="$(to_lower <<< "${LV_SID}")"
   if [[ -z "${LV_SID}" || -z "${LV_ORA_HOME}" ]]
   then
     echo "generate_alias_for_sid: First two parameters are required." 1>&2
@@ -3992,7 +3999,7 @@ list_sids() {
     if ! in_list "${LV_SID}" "${GV_ALIAS_LIST[@]}" && [[ -n "${LV_PROC_USER}" ]]
     then
       local LV_SID_LC LV_ORATAB LV_ORA_HOME LV_TMP
-      LV_SID_LC="${LV_SID,,}"
+      LV_SID_LC="$(to_lower <<< "${LV_SID}")"
       LV_ORATAB="$(grep -m1 "^${LV_SID}:" /etc/oratab 2>/dev/null)"
       LV_TMP="${LV_ORATAB#*:}"
       LV_ORA_HOME="${LV_TMP%%:*}"
@@ -4043,7 +4050,8 @@ list_sids() {
 
     if [[ -n "${GV_GRID_HOME}" ]]
     then
-      typeset -l LV_SID_LOWER=${LV_SID}
+      local LV_SID_LOWER
+      LV_SID_LOWER="$(to_lower <<< "${LV_SID}")"
       if alias "${LV_SID_LOWER}" 1>/dev/null 2>&1
       then
         # We already created an alias for this SID (or DB_UNIQUE_NAME) -> ignore

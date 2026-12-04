@@ -13,11 +13,13 @@ The test suite verifies `ocenv` before a release. It consists of
 Requirements on the host: Docker, Bash and `shellcheck`.
 
 ```bash
-tests/run_tests.sh                     # shellcheck + bats on OL8 and OL9
+tests/run_tests.sh                     # shellcheck + bats on all images
 tests/run_tests.sh -i oraclelinux:8    # one base image only
+tests/run_tests.sh -i oraclelinux:8+bash3.2.51   # ocenv in Bash 3.2.51
 tests/run_tests.sh -f 'myoraenv'       # only tests matching a regex
 tests/run_tests.sh -s                  # skip shellcheck
 tests/run_tests.sh -b                  # skip bats (shellcheck only)
+tests/run_tests.sh -v                  # show the output of the image builds
 ```
 
 The script
@@ -26,6 +28,16 @@ The script
 2. builds a test image per base image (`oraclelinux:8` = Bash 4.4,
    `oraclelinux:9` = Bash 5.1) with bats-core, bats-support and bats-assert,
 3. runs all `*.bats` files in a container that is removed afterwards.
+
+By default a third image `oraclelinux:8+bash3.2.51` is tested. The suffix
+`+bash<x.y.z>` builds Bash `x.y` with the official GNU patches up to patch
+level `z` from source (build argument `OCENV_TEST_BASH` of
+`docker/Dockerfile`, downloaded from `ftp.gnu.org`). `ocenv_run` and the
+syntax check `bash -n` use this Bash (`GC_OCENV_TEST_BASH`), bats, the test
+helpers and the tools in `09_test_tools.bats` keep the Bash of the base
+image. A test in `02_sourcing.bats` verifies that the configured version is
+really used. `ocenv` must run in Bash 3.2, the test code may require a newer
+Bash.
 
 The tests change the root file system of the container (symlinks for
 `/etc/oratab`, `/u01`, ...). They refuse to run outside the test container.
@@ -38,7 +50,8 @@ pull request (manually via "Run workflow" as well):
 - job `shellcheck`: `tests/run_tests.sh -b` with the `shellcheck` version
   of the runner (printed in the log, it may differ from the local one),
 - job `bats`: `tests/run_tests.sh -s -i <image>`, one job per base image
-  (`oraclelinux:8`, `oraclelinux:9`), running in parallel.
+  (`oraclelinux:8`, `oraclelinux:9`, `oraclelinux:8+bash3.2.51`), running
+  in parallel.
 
 The release checks in `01_release_checks.bats` accept interim builds, so
 the workflow also passes on development branches.
@@ -89,7 +102,7 @@ into the container file system. Stubs replace the external commands:
 
 | File | Topic |
 | --- | --- |
-| `01_release_checks.bats` | shebang, version/build, changelog, AIX rules |
+| `01_release_checks.bats` | shebang, version/build, changelog, AIX rules, no Bash 4 features |
 | `02_sourcing.bats` | output with/without TTY, `.ocenvrc`, `login.sql`, `.bashrc` |
 | `03_idempotency.bats` | repeated sourcing and `u`, `clear_aliases`, `clroraenv` |
 | `04_helper_functions.bats` | `in_list`, `check_compatible_param_value`, `bkup_api_*` |

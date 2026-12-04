@@ -18,9 +18,23 @@ grep_code_lines() {
 	assert_output "#!/usr/bin/env bash"
 }
 
+## Parsed by the Bash that sources ocenv in the tests (e.g. Bash 3.2), so
+## functions that no test executes are checked as well
 @test "release: ocenv has valid bash syntax" {
-	run bash -n "${GC_TEST_OCENV_FILE}"
+	run "${GC_OCENV_TEST_BASH:-bash}" -n "${GC_TEST_OCENV_FILE}"
 	assert_success
+	assert_output ""
+}
+
+@test "bash 3.2: no Bash 4 features (case modification, associative arrays, ...)" {
+	run grep_code_lines -E \
+		-e '\$\{!?[[:alnum:]_@*]+(\[[^]]*\])?(\^|,)' \
+		-e '(declare|typeset|local)[[:space:]]+-[[:alpha:]]*[Alungc]' \
+		-e '(^|[^[:alnum:]_])(mapfile|readarray|coproc)([^[:alnum:]_]|$)' \
+		-e '&>>|\|&|;;&|;&' \
+		-e '\[\[[[:space:]]+-v[[:space:]]' \
+		-e 'wait[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*-[[:alpha:]]*n' \
+		-e 'read[[:space:]]+(-[[:alpha:]]+[[:space:]]+)*-[[:alpha:]]*[Ni]([[:space:]]|$)'
 	assert_output ""
 }
 
