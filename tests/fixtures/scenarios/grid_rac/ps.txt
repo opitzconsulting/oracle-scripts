@@ -1,0 +1,11 @@
+USER     COMMAND
+root     /usr/lib/systemd/systemd --switched-root --system --deserialize 17
+root     /u01/app/19.0.0/grid/bin/ohasd.bin reboot
+root     /u01/app/19.0.0/grid/bin/crsd.bin reboot
+grid     asm_pmon_+ASM1
+grid     asm_smon_+ASM1
+oracle   ora_pmon_ORCL1
+oracle   ora_smon_ORCL1
+grid     /u01/app/19.0.0/grid/bin/tnslsnr ASMNET1LSNR_ASM -no_crs_notify -inherit
+grid     /u01/app/19.0.0/grid/bin/tnslsnr LISTENER -no_crs_notify -inherit
+grid     /u01/app/19.0.0/grid/bin/tnslsnr LISTENER_SCAN1 -no_crs_notify -inherit

@@ -1,0 +1,30 @@
+
+LSNRCTL for Linux: Version 11.2.0.4.0 - Production on 27-NOV-2026 20:40:27
+
+Copyright (c) 1991, 2013, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=IPC)(KEY=LISTENER_SCAN1)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER_SCAN1
+Version                   TNSLSNR for Linux: Version 11.2.0.4.0 - Production
+Start Date                26-NOV-2026 07:44:36
+Uptime                    1 days 12 hr. 55 min. 50 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /www/grid/product/11.2.0.4/grid/network/admin/listener.ora
+Listener Log File         /www/grid/product/11.2.0.4/grid/log/diag/tnslsnr/host06/listener_scan1/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=LISTENER_SCAN1)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.10.28.92)(PORT=1521)))
+Services Summary...
+Service "DB01.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC02.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC03.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC06.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+The command completed successfully

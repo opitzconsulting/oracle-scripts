@@ -1,0 +1,22 @@
+<?xml version="1.0" standalone="yes" ?>
+<!-- Copyright (c) 1999, 2023, Oracle and/or its affiliates.
+All rights reserved. -->
+<!-- Do not modify the contents of this file by hand. -->
+<INVENTORY>
+<VERSION_INFO>
+   <SAVED_WITH>12.2.0.1.4</SAVED_WITH>
+   <MINIMUM_VER>2.1.0.6.0</MINIMUM_VER>
+</VERSION_INFO>
+<HOME_LIST>
+<HOME NAME="OraHome2" LOC="/opt/app/oracle/product/13.5.0/agent13c/agent_13.5.0.0.0" TYPE="O" IDX="8"/>
+<HOME NAME="OracleHome1" LOC="/ogg/gg_agent" TYPE="O" IDX="5"/>
+<HOME NAME="OraHome1" LOC="/opt/app/oracle/product/12.3.0/gg" TYPE="O" IDX="4"/>
+<HOME NAME="OraGI12Home1" LOC="/opt/app/oracle/product/12.2.0/grid" TYPE="O" IDX="1" CRS="true"/>
+<HOME NAME="OraDB12Home1" LOC="/opt/app/oracle/product/12.2.0/db_1" TYPE="O" IDX="2"/>
+<HOME NAME="agent13c3" LOC="/opt/app/oracle/product/13.4.0/agent13c/agent_13.5.0.0.0" TYPE="O" IDX="7" REMOVED="T"/>
+<HOME NAME="agent13c2" LOC="/opt/app/oracle/product/13.4.0/agent13c/agent_13.4.0.0.0" TYPE="O" IDX="6" REMOVED="T"/>
+<HOME NAME="agent13c1" LOC="/opt/app/oracle/product/13.2.0/agent13c/agent_13.2.0.0.0" TYPE="O" IDX="3" REMOVED="T"/>
+</HOME_LIST>
+<COMPOSITEHOME_LIST>
+</COMPOSITEHOME_LIST>
+</INVENTORY>

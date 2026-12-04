@@ -1,0 +1,15 @@
+REALOUTPUT::export GV_INSTANCE_STATUS="STARTED"
+REALOUTPUT::export GV_INSTANCE_STARTUP="2026-10-27 09:09:39"
+REALOUTPUT::export GV_DB_VERSION="19.0.0.0.0"
+REALOUTPUT::export GV_DB_VERSION_FULL="19.33.0.0.0"
+REALOUTPUT::export GV_INSTANCE_DIAGNOSTIC_DEST="/u01/app/grid"
+REALOUTPUT::export GV_INSTANCE_BDUMP_DEST="/u01/app/19.0.0.0/grid/rdbms/log"
+REALOUTPUT::export GV_DB_UNIQUE_NAME="+ASM"
+FROM v$instance vi, v$database vd
+     *
+ERROR at line 5:
+ORA-01507: database not mounted
+
+
+REALOUTPUT::export GV_DB_NAME=+ASM
+x

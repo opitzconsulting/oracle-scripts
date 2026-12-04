@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake SQL*Plus for the ocenv tests.
+#
+# Logs the call and the SQL from stdin to "sqlplus.log" and prints the answer
+# of the active scenario:
+#   - SQL of the sta checks ('STA'||'DATA::'):     sql/<ORACLE_SID>.stadata
+#   - SQL of get_sid_info ("OUTPUT::export"):      sql/<ORACLE_SID>.sidinfo
+#   - SQL selecting from v$pdbs:                   sql/<ORACLE_SID>.pdbs
+#   - SELECT '<literal>' FROM dual:                <literal>
+#   - any other SQL:                               sql/<ORACLE_SID>.default
+#     (if missing: "STUB_RESULT ORACLE_SID=<ORACLE_SID>")
+# GV_OCENV_TEST_SQLPLUS_RC <> 0 simulates an unavailable instance (ORA-01034
+# and this exit code).
+################################################################################
+
+GC_ANSWER_DIR="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/sql"
+# shellcheck disable=SC2016 # literal view name
+GC_PDB_VIEW='v$pdbs'
+GC_LITERAL_REGEX="^SELECT '([^']*)' FROM dual;$"
+GV_SQL_INPUT="$(cat)"
+GV_ANSWER_FILE=""
+
+{
+	echo "=== sqlplus $* ORACLE_SID=${ORACLE_SID} ORACLE_HOME=${ORACLE_HOME}" \
+		"TWO_TASK=${TWO_TASK-<unset>} SQLPATH=${SQLPATH-<unset>}"
+	echo "${GV_SQL_INPUT}"
+} >> "${GC_OCENV_TEST_LOG_DIR:-/ocenv-test/log}/sqlplus.log"
+
+if [[ "${GV_OCENV_TEST_SQLPLUS_RC:-0}" -ne 0 ]]
+then
+	printf 'ERROR:\nORA-01034: ORACLE not available\n'
+	exit "${GV_OCENV_TEST_SQLPLUS_RC}"
+fi
+
+## gather_sta_check_data and get_sid_info split their markers in the SQL
+if [[ "${GV_SQL_INPUT}" == *"'STA'||'DATA::"* ]]
+then
+	GV_ANSWER_FILE="${GC_ANSWER_DIR}/${ORACLE_SID}.stadata"
+elif [[ "${GV_SQL_INPUT}" == *"OUTPUT::export"* ]]
+then
+	GV_ANSWER_FILE="${GC_ANSWER_DIR}/${ORACLE_SID}.sidinfo"
+elif [[ "${GV_SQL_INPUT}" == *"${GC_PDB_VIEW}"* ]]
+then
+	GV_ANSWER_FILE="${GC_ANSWER_DIR}/${ORACLE_SID}.pdbs"
+else
+	while read -r GV_LINE
+	do
+		if [[ "${GV_LINE}" =~ ${GC_LITERAL_REGEX} ]]
+		then
+			echo "${BASH_REMATCH[1]}"
+			exit 0
+		fi
+	done <<< "${GV_SQL_INPUT}"
+	GV_ANSWER_FILE="${GC_ANSWER_DIR}/${ORACLE_SID}.default"
+	if [[ ! -f "${GV_ANSWER_FILE}" ]]
+	then
+		echo "STUB_RESULT ORACLE_SID=${ORACLE_SID}"
+	fi
+fi
+
+if [[ -f "${GV_ANSWER_FILE}" ]]
+then
+	cat "${GV_ANSWER_FILE}"
+fi

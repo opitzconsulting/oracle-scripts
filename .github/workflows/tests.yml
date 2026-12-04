@@ -1,0 +1,37 @@
+---
+# Runs the ocenv test suite (tests/run_tests.sh, see tests/README.md):
+# shellcheck on the runner, bats in Oracle Linux containers.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Show shellcheck version
+        run: shellcheck --version
+      - name: Run shellcheck
+        run: bash tests/run_tests.sh -b
+
+  bats:
+    name: bats (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - oraclelinux:8
+          - oraclelinux:9
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run bats in container
+        run: bash tests/run_tests.sh -s -i "${{ matrix.image }}"

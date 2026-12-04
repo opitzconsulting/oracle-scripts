@@ -1,0 +1,2 @@
+# path|type|owner|oracle_base
+/u01/app/oracle/db19_27/dbhome1|db|oracle|/u01/app/oracle

@@ -1,0 +1,2 @@
+CRS-4535: Cannot communicate with Cluster Ready Services
+CRS-4000: Command Status failed, or completed with errors.

@@ -1,0 +1,4 @@
+#Oracle Installer Location File Location
+#Fri Sep 18 10:53:09 CEST 2020
+inst_group=oinstall
+inventory_loc=/home/oracle/app/oraInventory

@@ -86,3 +86,13 @@ The script can be sourced with the parameter `--debug`. This enables
 ```bash
 . ~/ocenv --debug
 ```
+
+#### Tests
+
+Automated tests (bats-core in Docker containers, no Oracle software
+required), a smoke test for real database servers and a tool to collect test
+scenarios from real servers are located in [tests/](tests/README.md):
+
+```bash
+tests/run_tests.sh
+```
