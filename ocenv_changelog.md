@@ -2,7 +2,7 @@
 
 Changlog starts with changes after version 2024-08-23.
 
-## Unreleased
+## 2026-12-07
 
 ### New features
 

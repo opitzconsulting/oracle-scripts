@@ -57,10 +57,10 @@ fi
 ################################################################################
 
 ## Version of this script. Simply uses the date in YYYY-MM-DD format
-GV_OCENV_VERSION="2026-02-17"
+GV_OCENV_VERSION="2026-12-07"
 ## either "release" or "interim YYYY-MM-DD" with the timestamp when this script
 ## was last edited
-GV_OCENV_BUILD="interim 2026-12-05"
+GV_OCENV_BUILD="release"
 
 ################################################################################
 ## Environment support homogenization
