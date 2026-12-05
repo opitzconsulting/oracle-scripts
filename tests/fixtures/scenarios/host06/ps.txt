@@ -1,0 +1,10 @@
+USER     COMMAND
+root     /www/grid/product/11.2.0.4/grid/bin/ohasd.bin reboot
+grid     asm_pmon_+ASM1
+grid     asm_smon_+ASM1
+root     /www/grid/product/11.2.0.4/grid/bin/crsd.bin reboot
+grid     /www/grid/product/11.2.0.4/grid/bin/tnslsnr LSNR01 -inherit
+grid     /www/grid/product/11.2.0.4/grid/bin/tnslsnr LISTENER -inherit
+grid     /www/grid/product/11.2.0.4/grid/bin/tnslsnr LISTENER_SCAN1 -inherit
+oracle   ora_pmon_DB011
+oracle   ora_smon_DB011

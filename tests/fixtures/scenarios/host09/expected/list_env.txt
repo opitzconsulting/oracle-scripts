@@ -1,0 +1,8 @@
+home   grid         OraHome_Ora11g_gridinfrahome1              /www/grid/product/11.2.0.4/grid
+home   oracle       OraHome_OraDb11g_home1                     /www/oracle/product/11.2.0.4/DB01
+asm    grid         +ASM2            (crs,up)                  /www/grid/product/11.2.0.4/grid
+db     oracle       DB012            (crs,up)                  /www/oracle/product/11.2.0.4/DB01
+lsnr   grid         LISTENER         (up)                      /www/grid/product/11.2.0.4/grid
+lsnr   grid         LISTENER_SCAN2   (up)                      /www/grid/product/11.2.0.4/grid
+lsnr   grid         LISTENER_SCAN3   (up)                      /www/grid/product/11.2.0.4/grid
+lsnr   grid         LSNR01           (up)                      /www/grid/product/11.2.0.4/grid

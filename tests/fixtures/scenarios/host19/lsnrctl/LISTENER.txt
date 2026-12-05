@@ -1,0 +1,31 @@
+
+LSNRCTL for Linux: Version 19.0.0.0.0 - Production on 01-DEC-2026 10:01:38
+
+Copyright (c) 1991, 2025, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host19.dom01.example.com)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 19.0.0.0.0 - Production
+Start Date                04-SEP-2026 13:26:00
+Uptime                    87 days 21 hr. 35 min. 38 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /u01/app/oracle/db19_27/dbhome1/network/admin/listener.ora
+Listener Log File         /u01/app/oracle/diag/tnslsnr/host19/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host19.dom01.example.com)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC1521)))
+Services Summary...
+Service "4f919d7bac876e9de0634745a00a747d" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01" has 2 instance(s).
+  Instance "DB01", status UNKNOWN, has 1 handler(s) for this service...
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01XDB" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "pdb01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+The command completed successfully

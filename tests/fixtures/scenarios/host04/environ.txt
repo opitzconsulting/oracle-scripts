@@ -1,0 +1,2 @@
+asm_smon_+ASM ORACLE_HOME=/opt/app/oracle/product/12.2.0/grid
+ora_smon_DB01 ORACLE_HOME=/opt/app/oracle/product/12.1.0/db_1

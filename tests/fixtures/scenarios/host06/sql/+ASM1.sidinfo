@@ -1,0 +1,20 @@
+REALOUTPUT::export GV_INSTANCE_STATUS="STARTED"
+REALOUTPUT::export GV_INSTANCE_STARTUP="2026-11-26 07:44:12"
+REALOUTPUT::export GV_DB_VERSION="11.2.0.4.0"
+SELECT 'REAL'||'OUTPUT::export GV_DB_VERSION_FULL="'||version_full||'"' FROM v$instance
+                                                      *
+ERROR at line 1:
+ORA-00904: "VERSION_FULL": invalid identifier
+
+
+REALOUTPUT::export GV_INSTANCE_DIAGNOSTIC_DEST="/www/grid/base"
+REALOUTPUT::export GV_INSTANCE_BDUMP_DEST="/www/grid/base/diag/asm/+asm/+ASM1/trace"
+REALOUTPUT::export GV_DB_UNIQUE_NAME="+ASM"
+SELECT CASE
+*
+ERROR at line 1:
+ORA-01507: database not mounted
+
+
+REALOUTPUT::export GV_DB_NAME=+ASM
+x

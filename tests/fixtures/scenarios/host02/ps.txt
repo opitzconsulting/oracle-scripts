@@ -1,0 +1,7 @@
+USER     COMMAND
+oracle   /u01/app/oracle/product/19c/dbhome_1/bin/tnslsnr LISTENER_DB01 -inherit
+oracle   ora_pmon_DB01
+oracle   ora_smon_DB01
+oracle   /u01/app/oracle/product/19c/dbhome_2/bin/tnslsnr LISTENER_DB02 -inherit
+oracle   ora_pmon_DB02
+oracle   ora_smon_DB02

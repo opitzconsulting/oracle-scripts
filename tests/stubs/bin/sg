@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake "sg" for the ocenv tests.
+#
+# "sg <group> -c <command>" logs the call to "sg.log" in the log directory and
+# executes the command with GC_OCENV_TEST_EGID set to the GID of the group
+# (evaluated by the ps stub). The GID is resolved with getent (stub).
+################################################################################
+
+GC_LOG_FILE="${GC_OCENV_TEST_LOG_DIR:-/ocenv-test/log}/sg.log"
+
+echo "sg $*" >> "${GC_LOG_FILE}"
+if [[ "${#}" -ne 3 || "${2}" != "-c" ]]
+then
+	echo "sg (test stub): unsupported arguments: $*" 1>&2
+	exit 1
+fi
+if ! GV_GID="$(getent group "${1}" | cut -d: -f3)" || [[ -z "${GV_GID}" ]]
+then
+	echo "sg: group '${1}' does not exist" 1>&2
+	exit 1
+fi
+GC_OCENV_TEST_EGID="${GV_GID}" exec /bin/sh -c "${3}"

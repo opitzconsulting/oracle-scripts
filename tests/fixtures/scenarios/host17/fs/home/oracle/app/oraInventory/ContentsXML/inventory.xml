@@ -1,0 +1,40 @@
+<?xml version="1.0" standalone="yes" ?>
+<!-- Copyright (c) 1999, 2020, Oracle. All rights reserved. -->
+<!-- Do not modify the contents of this file by hand. -->
+<INVENTORY>
+<VERSION_INFO>
+   <SAVED_WITH>13.9.1.0.0</SAVED_WITH>
+   <MINIMUM_VER>2.1.0.6.0</MINIMUM_VER>
+</VERSION_INFO>
+<HOME_LIST>
+<HOME NAME="agent13c3" LOC="/home/oracle/app/oracle/agent/agent_13.4.0.0.0" TYPE="O" IDX="27"/>
+<HOME NAME="agent13c2" LOC="/home/oracle/app/oracle/agent/agent_13.2.0.0.0" TYPE="O" IDX="26"/>
+<HOME NAME="OraDB12Home1" LOC="/home/oracle/app/oracle/product/12.1.0.2/dbhome_12102" TYPE="O" IDX="1"/>
+<HOME NAME="oms13c1" LOC="/home/oracle/app/oracle/middleware" TYPE="O" IDX="24"/>
+<HOME NAME="sbin12c1" LOC="/home/oracle/app/oracle/agent12104/sbin" TYPE="O" IDX="11" REMOVED="T"/>
+<HOME NAME="OraHome9" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.db.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="20" REMOVED="T"/>
+<HOME NAME="OraHome5" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.csa.agent.plugin_12.1.0.4.0" TYPE="O" IDX="16" REMOVED="T"/>
+<HOME NAME="OraHome7" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.csa.discovery.plugin_12.1.0.4.0" TYPE="O" IDX="18" REMOVED="T"/>
+<HOME NAME="OraHome4" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.oh.agent.plugin_12.1.0.4.0" TYPE="O" IDX="15" REMOVED="T"/>
+<HOME NAME="OraHome2" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.emrep.agent.plugin_12.1.0.4.0" TYPE="O" IDX="13" REMOVED="T"/>
+<HOME NAME="oracle_sysman_emas11" LOC="/home/oracle/app/oracle/oms12104/plugins/oracle.sysman.emas.oms.plugin_12.1.0.6.0" TYPE="O" IDX="8" REMOVED="T" PLUGIN="T"/>
+<HOME NAME="OraHome3" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.beacon.agent.plugin_12.1.0.4.0" TYPE="O" IDX="14" REMOVED="T"/>
+<HOME NAME="webtier12c1" LOC="/home/oracle/app/oracle/oms12104/Oracle_WT" TYPE="O" IDX="23" REMOVED="T"/>
+<HOME NAME="agent12c1" LOC="/home/oracle/app/oracle/agent12104/core/12.1.0.4.0" TYPE="O" IDX="10" REMOVED="T"/>
+<HOME NAME="OraHome1" LOC="/tmp/OraInstall2020-09-17_02-43-16PM" TYPE="O" IDX="12" REMOVED="T"/>
+<HOME NAME="Oracle_BI11" LOC="/home/oracle/app/oracle/oms12104/Oracle_BI1" TYPE="O" IDX="3" REMOVED="T"/>
+<HOME NAME="oms12c1" LOC="/home/oracle/app/oracle/oms12104/oms" TYPE="O" IDX="4" REMOVED="T"/>
+<HOME NAME="OraHome8" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.xa.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="19" REMOVED="T"/>
+<HOME NAME="OraHome10" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.oh.discovery.plugin_12.1.0.4.0" TYPE="O" IDX="21" REMOVED="T"/>
+<HOME NAME="jdk1" LOC="/home/oracle/app/oracle/oms12104/jdk16" TYPE="O" IDX="2" REMOVED="T"/>
+<HOME NAME="oracle_sysman_db11" LOC="/home/oracle/app/oracle/oms12104/plugins/oracle.sysman.db.oms.plugin_12.1.0.6.0" TYPE="O" IDX="6" REMOVED="T" PLUGIN="T"/>
+<HOME NAME="OraHome6" LOC="/home/oracle/app/oracle/agent12104/plugins/oracle.sysman.emas.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="17" REMOVED="T"/>
+<HOME NAME="oracle_sysman_mos11" LOC="/home/oracle/app/oracle/oms12104/plugins/oracle.sysman.mos.oms.plugin_12.1.0.6.0" TYPE="O" IDX="9" REMOVED="T" PLUGIN="T"/>
+<HOME NAME="oracle_sysman_cfw11" LOC="/home/oracle/app/oracle/oms12104/plugins/oracle.sysman.cfw.oms.plugin_12.1.0.1.0" TYPE="O" IDX="5" REMOVED="T" PLUGIN="T"/>
+<HOME NAME="oracle_sysman_xa11" LOC="/home/oracle/app/oracle/oms12104/plugins/oracle.sysman.xa.oms.plugin_12.1.0.6.0" TYPE="O" IDX="7" REMOVED="T" PLUGIN="T"/>
+<HOME NAME="common12c1" LOC="/home/oracle/app/oracle/oms12104/oracle_common" TYPE="O" IDX="22" REMOVED="T"/>
+<HOME NAME="agent13c1" LOC="/home/oracle/app/oracle/agent/agent_13.3.0.0.0" TYPE="O" IDX="25" REMOVED="T"/>
+</HOME_LIST>
+<COMPOSITEHOME_LIST>
+</COMPOSITEHOME_LIST>
+</INVENTORY>

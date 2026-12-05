@@ -1,0 +1,29 @@
+<?xml version="1.0" standalone="yes" ?>
+<!-- Copyright (c) 1999, 2013, Oracle and/or its affiliates.
+All rights reserved. -->
+<!-- Do not modify the contents of this file by hand. -->
+<INVENTORY>
+<VERSION_INFO>
+   <SAVED_WITH>11.2.0.4.0</SAVED_WITH>
+   <MINIMUM_VER>2.1.0.6.0</MINIMUM_VER>
+</VERSION_INFO>
+<HOME_LIST>
+<HOME NAME="Ora11g_gridinfrahome1" LOC="/www/grid/product/11.2.0.4/grid" TYPE="O" IDX="1" CRS="true">
+   <NODE_LIST>
+      <NODE NAME="host06"/>
+      <NODE NAME="host09"/>
+      <NODE NAME="host10"/>
+      <NODE NAME="host11"/>
+   </NODE_LIST>
+</HOME>
+<HOME NAME="OraDb11g_home1" LOC="/www/oracle/product/11.2.0.4/DB01" TYPE="O" IDX="2">
+   <NODE_LIST>
+      <NODE NAME="host06"/>
+      <NODE NAME="host09"/>
+      <NODE NAME="host10"/>
+   </NODE_LIST>
+</HOME>
+</HOME_LIST>
+<COMPOSITEHOME_LIST>
+</COMPOSITEHOME_LIST>
+</INVENTORY>

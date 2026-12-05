@@ -1,0 +1,15 @@
+#
+# This file is used by ORACLE utilities.  It is created by root.sh
+# and updated by either Database Configuration Assistant while creating
+# a database or ASM Configuration Assistant while creating ASM instance.
+#
+*:/u01/app/oracle/product/19.0.0/dbhome_1:N
+ORCL:/u01/app/oracle/product/19.0.0/dbhome_1:Y
+CDB1:/u01/app/oracle/product/19.0.0/dbhome_1:Y
+TEST:/u01/app/oracle/product/19.0.0/dbhome_1:N
+   # indented comment
+#OLD:/u01/app/oracle/product/12.2.0/dbhome_1:N
+
+AGENT13C:/u01/app/oracle/product/agent13c/agent_13.5.0.0.0:N
+LISTENER_OLD:/u01/app/oracle/product/19.0.0/dbhome_1:L
+-MGMTDB:/u01/app/oracle/product/19.0.0/dbhome_1:N

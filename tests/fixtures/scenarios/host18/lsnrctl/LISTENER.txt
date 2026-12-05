@@ -1,0 +1,40 @@
+
+LSNRCTL for Linux: Version 19.0.0.0.0 - Production on 27-NOV-2026 20:33:44
+
+Copyright (c) 1991, 2026, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host18.dom01.example.com)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 19.0.0.0.0 - Production
+Start Date                19-AUG-2026 11:03:39
+Uptime                    100 days 10 hr. 30 min. 5 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /opt/app/oracle/product/19.0.0/grid/network/admin/listener.ora
+Listener Log File         /opt/app/oracle/diag/tnslsnr/host18/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host18.dom01.example.com)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC1521)))
+Services Summary...
+Service "+ASM" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_DATA_DG" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_FRA_DG" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "457346fc886cec5ae0636e02000a5597" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01XDB" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01_S01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "SVC02" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "SVC01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "pdb01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+The command completed successfully

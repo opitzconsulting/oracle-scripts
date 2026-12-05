@@ -1,0 +1,63 @@
+<?xml version="1.0" standalone="yes" ?>
+<!-- Copyright (c) 1999, 2015, Oracle. All rights reserved. -->
+<!-- Do not modify the contents of this file by hand. -->
+<INVENTORY>
+<VERSION_INFO>
+   <SAVED_WITH>13.8.0.0.0</SAVED_WITH>
+   <MINIMUM_VER>2.1.0.6.0</MINIMUM_VER>
+</VERSION_INFO>
+<HOME_LIST>
+<HOME NAME="OraDB12Home1" LOC="/home/oracle/app/oracle/product/12.1.0.2/dbhome_12102" TYPE="O" IDX="1"/>
+<HOME NAME="OraHome2" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.db.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="5">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="OraHome6" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.db.agent.plugin_12.1.0.6.0" TYPE="O" IDX="9">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="OraHome4" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.oh.discovery.plugin_12.1.0.4.0" TYPE="O" IDX="7">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="agent13c3" LOC="/home/oracle/app/oracle/agent/agent_13.4.0.0.0" TYPE="O" IDX="12"/>
+<HOME NAME="OraHome3" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.emas.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="6">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="agent13c2" LOC="/home/oracle/app/oracle/agent/agent_13.2.0.0.0" TYPE="O" IDX="11"/>
+<HOME NAME="OraHome5" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.oh.agent.plugin_12.1.0.4.0" TYPE="O" IDX="8">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="sbin12c1" LOC="/home/oracle/app/oracle/agent_12104/sbin" TYPE="O" IDX="3">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="OraHome1" LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.xa.discovery.plugin_12.1.0.6.0" TYPE="O" IDX="4">
+   <DEPHOMELIST>
+      <DEPHOME LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0"/>
+   </DEPHOMELIST>
+</HOME>
+<HOME NAME="agent12c1" LOC="/home/oracle/app/oracle/agent_12104/core/12.1.0.4.0" TYPE="O" IDX="2">
+   <REFHOMELIST>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/sbin"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.xa.discovery.plugin_12.1.0.6.0"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.db.discovery.plugin_12.1.0.6.0"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.emas.discovery.plugin_12.1.0.6.0"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.oh.discovery.plugin_12.1.0.4.0"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.oh.agent.plugin_12.1.0.4.0"/>
+      <REFHOME LOC="/home/oracle/app/oracle/agent_12104/plugins/oracle.sysman.db.agent.plugin_12.1.0.6.0"/>
+   </REFHOMELIST>
+</HOME>
+<HOME NAME="agent13c1" LOC="/home/oracle/app/oracle/agent/agent_13.3.0.0.0" TYPE="O" IDX="10" REMOVED="T"/>
+</HOME_LIST>
+<COMPOSITEHOME_LIST>
+</COMPOSITEHOME_LIST>
+</INVENTORY>

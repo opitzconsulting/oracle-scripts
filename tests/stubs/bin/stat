@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake "stat" for the ocenv tests.
+#
+# "stat -c %U <path>" returns the owner configured in "homes.txt" of the active
+# scenario for the ORACLE_HOME that contains <path> (longest match). All other
+# calls are passed to the real stat.
+################################################################################
+
+GC_HOMES_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/homes.txt"
+
+function get_configured_owner() {
+	local LC_TARGET="${1}"
+	local LV_HOME LV_OWNER LV_BEST_HOME="" LV_BEST_OWNER=""
+	[[ -f "${GC_HOMES_FILE}" ]] || return 1
+	while IFS='|' read -r LV_HOME _ LV_OWNER _
+	do
+		if [[ -z "${LV_HOME}" || "${LV_HOME}" == "#"* ]]
+		then
+			continue
+		fi
+		if [[ "${LC_TARGET}" == "${LV_HOME}" || "${LC_TARGET}" == "${LV_HOME}/"* ]] \
+			&& [[ "${#LV_HOME}" -gt "${#LV_BEST_HOME}" ]]
+		then
+			LV_BEST_HOME="${LV_HOME}"
+			LV_BEST_OWNER="${LV_OWNER}"
+		fi
+	done < "${GC_HOMES_FILE}"
+	[[ -n "${LV_BEST_OWNER}" ]] || return 1
+	echo "${LV_BEST_OWNER}"
+}
+
+if [[ "$#" -eq 3 && "${1}" == "-c" && "${2}" == "%U" ]] && get_configured_owner "${3}"
+then
+	exit 0
+fi
+exec /usr/bin/stat "$@"

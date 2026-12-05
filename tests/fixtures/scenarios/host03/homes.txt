@@ -1,0 +1,6 @@
+# path|type|owner|oracle_base
+/ogg/gg_agent|client|oracle|
+/opt/app/oracle/product/12.2.0/db_1|db|oracle|/opt/app/oracle
+/opt/app/oracle/product/12.2.0/grid|grid|oracle|/opt/app/oracle
+/opt/app/oracle/product/12.3.0/gg|client|oracle|
+/opt/app/oracle/product/13.5.0/agent13c/agent_13.5.0.0.0|client|oracle|

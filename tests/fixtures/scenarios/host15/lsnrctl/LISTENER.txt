@@ -1,0 +1,34 @@
+
+LSNRCTL for Linux: Version 12.1.0.2.0 - Production on 27-NOV-2026 21:02:28
+
+Copyright (c) 1991, 2014, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host15.dom01.example.com)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 12.1.0.2.0 - Production
+Start Date                21-NOV-2026 17:05:46
+Uptime                    6 days 3 hr. 56 min. 41 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /home/oracle/app/oracle/product/12.1.0.2/dbhome_12102/network/admin/listener.ora
+Listener Log File         /home/oracle/app/oracle/diag/tnslsnr/host15/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host15.dom01.example.com)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcps)(HOST=host15.dom01.example.com)(PORT=5500))(Security=(my_wallet_directory=/home/oracle/app/oracle/admin/db01/xdb_wallet))(Presentation=HTTP)(Session=RAW))
+Services Summary...
+Service "SID01" has 1 instance(s).
+  Instance "SID01", status UNKNOWN, has 1 handler(s) for this service...
+Service "SVC01" has 1 instance(s).
+  Instance "db01", status READY, has 2 handler(s) for this service...
+Service "db01" has 1 instance(s).
+  Instance "db01", status READY, has 2 handler(s) for this service...
+Service "SVC02" has 1 instance(s).
+  Instance "db01", status READY, has 2 handler(s) for this service...
+Service "SVC03" has 1 instance(s).
+  Instance "db01", status UNKNOWN, has 1 handler(s) for this service...
+Service "SID02" has 1 instance(s).
+  Instance "SID02", status UNKNOWN, has 1 handler(s) for this service...
+The command completed successfully

@@ -1,0 +1,28 @@
+
+LSNRCTL for Linux: Version 19.0.0.0.0 - Production on 26-NOV-2026 21:17:14
+
+Copyright (c) 1991, 2026, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host02.dom01.example.com)(PORT=1523)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER_DB02
+Version                   TNSLSNR for Linux: Version 19.0.0.0.0 - Production
+Start Date                17-NOV-2026 07:09:31
+Uptime                    9 days 14 hr. 7 min. 43 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /u01/app/oracle/product/19c/dbhome_2/network/admin/listener.ora
+Listener Log File         /u01/app/oracle/diag/tnslsnr/host02/listener_db02/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host02.dom01.example.com)(PORT=1523)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC1523)))
+Services Summary...
+Service "DB02" has 1 instance(s).
+  Instance "DB02", status READY, has 1 handler(s) for this service...
+Service "DB02XDB" has 1 instance(s).
+  Instance "DB02", status READY, has 1 handler(s) for this service...
+Service "SVC04" has 1 instance(s).
+  Instance "DB02", status READY, has 1 handler(s) for this service...
+The command completed successfully

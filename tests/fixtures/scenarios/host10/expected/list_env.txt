@@ -1,0 +1,4 @@
+home   grid         OraHome_Ora11g_gridinfrahome1              /www/grid/product/11.2.0.4/grid
+home   oracle       OraHome_OraDb11g_home1                     /www/oracle/product/11.2.0.4/DB01
+asm                 +ASM3            (oratab,down)             /www/grid/product/11.2.0.4/grid
+db     oracle       DB01             (oratab,down)             /www/oracle/product/11.2.0.4/DB01

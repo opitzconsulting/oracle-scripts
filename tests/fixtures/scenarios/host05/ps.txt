@@ -1,0 +1,7 @@
+USER     COMMAND
+oracle   /opt/app/oracle/product/12.2.0/grid/bin/ohasd.bin reboot
+oracle   /opt/app/oracle/product/12.2.0/grid/bin/tnslsnr LISTENER -no_crs_notify -inherit
+oracle   asm_pmon_+ASM
+oracle   asm_smon_+ASM
+oracle   ora_pmon_DB01
+oracle   ora_smon_DB01

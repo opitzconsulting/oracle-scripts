@@ -1,0 +1,5 @@
+home   oracle       OraHome_agent13c3                          /home/oracle/app/oracle/agent/agent_13.4.0.0.0
+home   oracle       OraHome_oms13c1                            /home/oracle/app/oracle/middleware
+home   oracle       OraHome_OraDB12Home1                       /home/oracle/app/oracle/product/12.1.0.2/dbhome_12102
+db     oracle       db01             (up)                      /home/oracle/app/oracle/product/12.1.0.2/dbhome_12102
+lsnr   oracle       LISTENER         (up)                      /home/oracle/app/oracle/product/12.1.0.2/dbhome_12102

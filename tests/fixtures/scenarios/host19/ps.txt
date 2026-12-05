@@ -1,0 +1,4 @@
+USER     COMMAND
+oracle   /u01/app/oracle/db19_27/dbhome1/bin/tnslsnr LISTENER -inherit
+oracle   ora_pmon_DB01
+oracle   ora_smon_DB01
