@@ -60,7 +60,7 @@ fi
 GV_OCENV_VERSION="2026-02-17"
 ## either "release" or "interim YYYY-MM-DD" with the timestamp when this script
 ## was last edited
-GV_OCENV_BUILD="interim 2026-12-04"
+GV_OCENV_BUILD="interim 2026-12-05"
 
 ################################################################################
 ## Environment support homogenization
@@ -496,7 +496,7 @@ applicable):
 
   == Grid Infrastructure
     * GV_GRID_HOME                 ORACLE_HOME of the active Grid Infrastructure
-    * GV_ASM_SID                   ORACLE_SID der active ASM instance
+    * GV_ASM_SID                   ORACLE_SID of the active ASM instance
 
   == Database Information (active environment, if it can be determined)
     * GV_DB_FLASHBACK_ON           Status of FLASHBACK LOGGING
@@ -2263,10 +2263,10 @@ bkup_api_last_job () {
 # Output: The index at which the first value is found in the rest of the values
 #         is written to stdout.
 #         Example
-#           "in_list_index wert ein wert"
+#           "in_list_index value a value"
 #         will return "0" and write "1" to stdout
 #         Example
-#           "in_list_index wert nicht gefunden"
+#           "in_list_index value not found"
 #         will return "1" and write "-1" to stdout
 ################################################################################
 in_list_index() {

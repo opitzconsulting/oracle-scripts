@@ -1,176 +1,175 @@
-# ocenv testen und Testdaten einsammeln
+# Testing ocenv and collecting test data
 
-Diese Anleitung beschreibt, wie Sie eine Vorabversion von `ocenv` auf einem
-echten DB-Server prüfen und Testdaten für die automatisierte Testsuite
-einsammeln, ohne das laufende System zu verändern.
+This guide describes how to check a pre-release version of `ocenv` on a real
+database server and how to collect test data for the automated test suite,
+without changing the running system.
 
-## Lieferumfang
+## Package contents
 
-| Datei | Zweck |
+| File | Purpose |
 | --- | --- |
-| `ocenv` | zu testende Version (wird nur von den Skripten gesourct) |
-| `ocenv_smoke.sh` | Smoke-Test: prüft `ocenv` gegen den echten Server |
-| `collect_fixture.sh` | sammelt Konfiguration und Zustand als Testszenario ein |
+| `ocenv` | version under test (only sourced by the scripts) |
+| `ocenv_smoke.sh` | smoke test: checks `ocenv` against the real server |
+| `collect_fixture.sh` | collects configuration and state as a test scenario |
 
-## Was die Skripte verändern und was nicht
+## What the scripts change and what they do not
 
-Beide Skripte sourcen `ocenv` in einer sauberen Bash mit einem temporären
-HOME-Verzeichnis. Ihr echtes HOME bleibt unverändert, insbesondere
-`~/.bashrc`, `~/.ocenvrc` und `~/.vimrc`.
+Both scripts source `ocenv` in a clean Bash with a temporary HOME directory.
+Your real HOME stays unchanged, in particular `~/.bashrc`, `~/.ocenvrc` and
+`~/.vimrc`.
 
-Geschrieben wird ausschließlich:
+The scripts write only:
 
-- `sql/login.sql` im Verzeichnis, in dem die getestete `ocenv` liegt (wie im
-  normalen Betrieb). Deshalb die Testdateien unbedingt in ein **eigenes,
-  neues Verzeichnis** legen, nicht neben eine produktiv genutzte `ocenv`.
-- ein temporäres Verzeichnis unter `${TMPDIR:-/tmp}`
-  (`ocenv-smoke.XXXXXX` bzw. `ocenv-collect.XXXXXX`).
-- das Ergebnisarchiv von `collect_fixture.sh` im aktuellen Verzeichnis.
+- `sql/login.sql` in the directory containing the `ocenv` under test (as in
+  normal operation). Therefore always put the test files into a **separate,
+  new directory**, never next to an `ocenv` that is used in production.
+- a temporary directory below `${TMPDIR:-/tmp}`
+  (`ocenv-smoke.XXXXXX` or `ocenv-collect.XXXXXX`).
+- the result archive of `collect_fixture.sh` in the current directory.
 
-Zugriffe auf das System sind rein lesend:
+All access to the system is read-only:
 
-- Dateien wie `/etc/oratab`, `/etc/oraInst.loc`, `olr.loc`, Inventories,
-- Prozessliste (`ps`), bei eigenen `smon`-Prozessen auch deren Variable
-  `ORACLE_HOME` aus der Prozessumgebung,
+- files like `/etc/oratab`, `/etc/oraInst.loc`, `olr.loc`, inventories,
+- the process list (`ps`), for your own `smon` processes also their variable
+  `ORACLE_HOME` from the process environment,
 - `crsctl stat res`, `lsnrctl status`,
-- in der Datenbank nur `SELECT`-Abfragen, angemeldet per
-  Betriebssystem-Authentifizierung als SYSDBA (`/ as sysdba`).
+- in the database only `SELECT` queries, connected as SYSDBA with operating
+  system authentication (`/ as sysdba`).
 
-Hinweis: Die SYSDBA-Anmeldungen erscheinen, wie jede Anmeldung, im Audit
-der Datenbank bzw. in den Audit-Dateien des Betriebssystems.
+Note: Like every logon, the SYSDBA logons appear in the database audit or
+in the audit files of the operating system.
 
-## Voraussetzungen
+## Requirements
 
-- Linux oder AIX, Bash ab Version 4
-- GNU awk (`gawk`), auch auf AIX
-- `tar` und `gzip`; für die Option `-b` zusätzlich `base64` (GNU) oder
+- Linux or AIX, Bash 3.2 or later
+- GNU awk (`gawk`), also on AIX
+- `tar` and `gzip`; for option `-b` additionally `base64` (GNU) or
   `openssl`
-- Ausführung als Besitzer der Oracle-Software (z. B. `oracle`, bei
-  getrennter Grid-Installation zusätzlich `grid`), nicht als `root`
+- run as the owner of the Oracle software (e.g. `oracle`, with a separate
+  Grid installation additionally `grid`), not as `root`
 
-## Vorbereitung
+## Preparation
 
 ```bash
 mkdir ~/ocenv_test
 cd ~/ocenv_test
-# ocenv, ocenv_smoke.sh und collect_fixture.sh hierher kopieren
+# copy ocenv, ocenv_smoke.sh and collect_fixture.sh into this directory
 ```
 
-Wurden die Dateien über Windows übertragen, dürfen sie keine
-Windows-Zeilenenden (CRLF) enthalten. Prüfen mit:
+If the files were transferred via Windows, they must not contain Windows
+line endings (CRLF). Check with:
 
 ```bash
 grep -c $'\r' ocenv ocenv_smoke.sh collect_fixture.sh
 ```
 
-Alle Zähler müssen `0` sein. Die Skripte werden mit `bash` aufgerufen, ein
-`chmod +x` ist nicht nötig.
+All counts must be `0`. The scripts are called with `bash`, `chmod +x` is
+not required.
 
-Wichtig: `ocenv` **nicht** direkt in der eigenen Shell sourcen
-(`. ./ocenv`). Dabei würden `~/.ocenvrc`, der Alias in `~/.bashrc` und
-`~/.vimrc` geändert. Wer `ocenv` interaktiv ausprobieren möchte, startet
-dafür eine Shell mit temporärem HOME:
+Important: do **not** source `ocenv` directly in your own shell
+(`. ./ocenv`). This would change `~/.ocenvrc`, the alias in `~/.bashrc` and
+`~/.vimrc`. To try `ocenv` interactively, start a shell with a temporary
+HOME:
 
 ```bash
 GV_TEST_DIR=~/ocenv_test HOME="$(mktemp -d)" bash --noprofile --norc
 . "${GV_TEST_DIR}/ocenv"
 ```
 
-In dieser Shell zeigt `~` auf das temporäre HOME. Mit `exit` verlassen.
+In this shell `~` points to the temporary HOME. Leave it with `exit`.
 
-## Schritt 1: Smoke-Test
+## Step 1: Smoke test
 
 ```bash
 cd ~/ocenv_test
 bash ./ocenv_smoke.sh ./ocenv 2>&1 | tee "smoke_$(uname -n | cut -d. -f1)_$(id -un).txt"
 ```
 
-Den Pfad zur `ocenv` immer angeben: Ohne Parameter sucht das Skript sie an
-der Stelle im Git-Repository, die es im Test-Paket nicht gibt.
+Always pass the path to `ocenv`: without a parameter the script looks for it
+at its location in the Git repository, which does not exist in the test
+package.
 
-Geprüft werden unter anderem:
+Among other things, the following is checked:
 
-- Sourcen ohne TTY ohne jede Ausgabe, mit TTY ohne Fehlerausgabe
-- gleicher Zustand nach wiederholtem Sourcen und `u`
-- vollständige Alias-Liste
-- für jede bekannte Instanz: Alias setzt `ORACLE_SID`, `ORACLE_HOME`
-  existiert, bei laufenden Instanzen des eigenen Benutzers Statusabfrage
-  und `SELECT ... FROM dual`
-- Grid Infrastructure (falls vorhanden), `clroraenv`, Hilfe-Kommandos
+- sourcing without TTY produces no output at all, with TTY no error output
+- same state after repeated sourcing and `u`
+- complete alias list
+- for every known instance: the alias sets `ORACLE_SID`, `ORACLE_HOME`
+  exists, for running instances of your own user a status query and
+  `SELECT ... FROM dual`
+- Grid Infrastructure (if present), `clroraenv`, help commands
 
-Jede Zeile beginnt mit `PASS`, `FAIL`, `SKIP` oder `INFO`. Am Ende steht
-`Failed checks: <Anzahl>`; die Anzahl ist auch der Exit-Code. `SKIP` ist kein
-Fehler, z. B. bei gestoppten Instanzen oder Instanzen eines anderen
-Benutzers. Diese bei Bedarf als jeweiliger Besitzer erneut testen.
+Every line starts with `PASS`, `FAIL`, `SKIP` or `INFO`. The last line is
+`Failed checks: <count>`; the count is also the exit code. `SKIP` is no
+error, e.g. for stopped instances or instances of another user. If needed,
+test these again as their owner.
 
-Das temporäre Verzeichnis, dessen Pfad am Ende ausgegeben wird, bleibt für
-eine Analyse erhalten und kann anschließend gelöscht werden.
+The temporary directory, whose path is printed at the end, is kept for
+analysis and can be removed afterwards.
 
-## Schritt 2: Testdaten einsammeln
+## Step 2: Collecting test data
 
 ```bash
 cd ~/ocenv_test
 bash ./collect_fixture.sh -e ./ocenv -s
 ```
 
-Ergebnis ist `<hostname>.tar.gz` im aktuellen Verzeichnis. Das
-Arbeitsverzeichnis und das temporäre HOME entfernt das Skript selbst.
+The result is `<hostname>.tar.gz` in the current directory. The script
+removes its working directory and the temporary HOME itself.
 
-Optionen:
+Options:
 
-| Option | Bedeutung |
+| Option | Meaning |
 | --- | --- |
-| `-e <ocenv>` | erzeugt die Referenzausgabe von `ocenv` (immer angeben) |
-| `-s` | fragt zusätzlich alle laufenden Instanzen per `SELECT` ab |
-| `-n <name>` | Name des Szenarios (Standard: kurzer Hostname) |
-| `-o <verz.>` | Zielverzeichnis für das Archiv (Standard: aktuelles Verz.) |
-| `-b` | Archiv BASE64-kodiert als `<name>.base64` statt `.tar.gz` |
-| `-h` | Hilfe |
+| `-e <ocenv>` | creates the reference output of `ocenv` (always pass it) |
+| `-s` | additionally queries all running instances with `SELECT` |
+| `-n <name>` | name of the scenario (default: short host name) |
+| `-o <dir>` | target directory of the archive (default: current directory) |
+| `-b` | archive BASE64 encoded as `<name>.base64` instead of `.tar.gz` |
+| `-h` | help |
 
-### Instanzen anderer Benutzer
+### Instances of other users
 
-Instanzen, die nicht abgefragt werden konnten (z. B. ASM unter `grid`),
-listet das Skript am Ende als Warnung mit ihrem Prozessbesitzer auf. Dann
-das Skript als dieser Benutzer mit eigenem Szenarionamen erneut ausführen:
+Instances that could not be queried (e.g. ASM running as `grid`) are listed
+by the script at the end in a warning, together with their process owner.
+Run the script again as that user with a separate scenario name:
 
 ```bash
 bash ./collect_fixture.sh -e ./ocenv -s -n "$(uname -n | cut -d. -f1)_grid"
 ```
 
-Der Benutzer braucht Lesezugriff auf das Testverzeichnis und
-Schreibzugriff auf das aktuelle Verzeichnis (sonst `-o` verwenden). Da im
-Verzeichnis der `ocenv` das Unterverzeichnis `sql/` angelegt wird, ist eine
-eigene Kopie der Dateien für diesen Benutzer am einfachsten.
+The user needs write access to the directory containing `ocenv`, because
+`sql/` is created there, and to the current directory (otherwise use `-o`).
+The easiest way is to copy the files to be tested to a separate directory
+owned by this user.
 
-### Server ohne Dateiübertragung
+### Servers without file transfer
 
-Erlaubt der Server nur Kopieren von Text über die Zwischenablage, die
-Option `-b` verwenden:
+If the server only allows copying text via the clipboard, use option `-b`:
 
 ```bash
 bash ./collect_fixture.sh -e ./ocenv -s -b
 cat "$(uname -n | cut -d. -f1).base64"
 ```
 
-Den gesamten Inhalt der Datei (Zeilen mit 64 Zeichen) kopieren und als
-`<name>.base64` zurücksenden. Die Rückumwandlung erfolgt bei uns.
+Copy the complete content of the file (lines of 64 characters) and send it
+back as `<name>.base64`. We convert it back.
 
-## Was zurückgesendet wird
+## What to send back
 
-- die Ausgabe des Smoke-Tests (`smoke_<host>_<user>.txt`)
-- alle Archive (`<name>.tar.gz` bzw. `<name>.base64`)
-- eine kurze Notiz zu Auffälligkeiten, z. B. falsche Angaben in der
-  Übersicht beim Sourcen oder Fehlermeldungen
+- the output of the smoke test (`smoke_<host>_<user>.txt`)
+- all archives (`<name>.tar.gz` or `<name>.base64`)
+- a short note about anything unusual, e.g. wrong information in the
+  overview printed while sourcing, or error messages
 
-Die Archive enthalten Hostnamen, Pfade, Instanz- und Benutzernamen sowie
-Auszüge aus `ps`, `crsctl` und `lsnrctl`, aber keine Passwörter und keine
-Anwendungsdaten. Bitte nur über einen internen bzw. freigegebenen Kanal
-senden. Die Anonymisierung vor der Aufnahme in das Repository übernehmen
-wir.
+The archives contain host names, paths, instance and user names as well as
+excerpts of `ps`, `crsctl` and `lsnrctl`, but no passwords and no
+application data. Please send them only via an internal or approved
+channel. We anonymize the data before adding it to the repository.
 
-## Aufräumen
+## Cleaning up
 
-Nach dem Test können entfernt werden:
+After the test you can remove:
 
-- das Testverzeichnis (z. B. `~/ocenv_test`) inklusive `sql/login.sql`
-- das vom Smoke-Test ausgegebene temporäre Verzeichnis
+- the test directory (e.g. `~/ocenv_test`) including `sql/login.sql`
+- the temporary directory printed by the smoke test

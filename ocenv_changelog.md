@@ -130,6 +130,7 @@ Changlog starts with changes after version 2024-08-23.
 
 - Lower case SIDs and DB_UNIQUE_NAMEs got their alias defined twice and
   registered twice in GV_ALIAS_LIST, now only one alias is created
+- varhelp: GV_ASM_SID was described partly in German
 - Grid Infrastructure 11.2: CRS resources were not found, because crsctl
   11.2 does not support "-attr" (parse error). "crsctl_stat_res" now reads
   all attributes and filters them itself. Affected: CRS databases in the
