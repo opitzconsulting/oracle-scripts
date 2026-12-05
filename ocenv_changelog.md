@@ -122,7 +122,6 @@ Changlog starts with changes after version 2024-08-23.
 - exec_sql_data: do not execute login.sql (SQLPATH and ORACLE_PATH cleared)
 - Reduce calls of external tools (crsstat, asmdu, edu, string handling)
 - Remove check for multiple ASM instances in /etc/oratab
-- Move the TODO comments from the script header into TODO.md
 - GV_CUSTOM_LOGIN_SQL: a relative path is relative to GV_SQL_DIR (before:
   relative to the current directory while sourcing)
 
