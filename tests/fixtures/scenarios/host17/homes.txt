@@ -1,0 +1,4 @@
+# path|type|owner|oracle_base
+/home/oracle/app/oracle/agent/agent_13.4.0.0.0|client|oracle|
+/home/oracle/app/oracle/middleware|oms|oracle|oms13c1
+/home/oracle/app/oracle/product/12.1.0.2/dbhome_12102|db|oracle|/home/oracle/app/oracle

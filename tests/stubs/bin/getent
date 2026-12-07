@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake "getent" for the ocenv tests.
+#
+# "getent group <name|gid>" and "getent passwd <name|uid>" are answered from
+# "group.txt" and "passwd.txt" of the active scenario (lines in the format of
+# /etc/group and /etc/passwd), if the file exists. All other calls are passed
+# to the real getent.
+################################################################################
+
+GC_SCENARIO_DIR="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}"
+
+if [[ "${#}" -eq 2 && ( "${1}" == "group" || "${1}" == "passwd" ) \
+	&& -f "${GC_SCENARIO_DIR}/${1}.txt" ]]
+then
+	## Field 3 is the GID (group) or the UID (passwd)
+	exec gawk -F: -v v_key="${2}" '
+		$1 == v_key || $3 == v_key { print; v_found = 1; exit; }
+		END { exit (v_found ? 0 : 2) }' "${GC_SCENARIO_DIR}/${1}.txt"
+fi
+exec /usr/bin/getent "$@"

@@ -1,0 +1,6 @@
+# path|type|owner|oracle_base
+/opt/app/oracle/product/19.0.0/db_1|db|oracle|/opt/app/oracle
+/opt/app/oracle/product/19.0.0/grid|grid|oracle|/opt/app/oracle
+/opt/app/oracle/product/ai24/agent/agent_24.1.0.0.0|client|oracle|
+/opt/app/oracle/product/ai24/middleware/ext_oms_home|client|oracle|
+/opt/app/oracle/product/ai24/middleware/oms_home|oms|oracle|oms24c1

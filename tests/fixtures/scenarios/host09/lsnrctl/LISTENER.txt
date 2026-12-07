@@ -1,0 +1,42 @@
+
+LSNRCTL for Linux: Version 11.2.0.4.0 - Production on 27-NOV-2026 20:40:30
+
+Copyright (c) 1991, 2013, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=IPC)(KEY=LISTENER)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 11.2.0.4.0 - Production
+Start Date                28-OCT-2026 04:34:02
+Uptime                    30 days 16 hr. 6 min. 28 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /www/grid/product/11.2.0.4/grid/network/admin/listener.ora
+Listener Log File         /www/grid/base/diag/tnslsnr/host09/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=LISTENER)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.10.28.81)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.10.28.87)(PORT=1521)))
+Services Summary...
+Service "+ASM" has 1 instance(s).
+  Instance "+ASM2", status READY, has 1 handler(s) for this service...
+Service "DB01.dom01.example.com" has 2 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+  Instance "DB012", status READY, has 2 handler(s) for this service...
+Service "SVC01.dom01.example.com" has 1 instance(s).
+  Instance "DB012", status READY, has 2 handler(s) for this service...
+Service "SVC02.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC03.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC04.dom01.example.com" has 1 instance(s).
+  Instance "DB012", status READY, has 2 handler(s) for this service...
+Service "SVC05.dom01.example.com" has 1 instance(s).
+  Instance "DB012", status READY, has 2 handler(s) for this service...
+Service "SVC06.dom01.example.com" has 1 instance(s).
+  Instance "DB011", status READY, has 1 handler(s) for this service...
+Service "SVC07.dom01.example.com" has 1 instance(s).
+  Instance "DB012", status READY, has 2 handler(s) for this service...
+The command completed successfully

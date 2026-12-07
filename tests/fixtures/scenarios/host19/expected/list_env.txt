@@ -1,0 +1,3 @@
+home   oracle       OraHome_db19_27                            /u01/app/oracle/db19_27/dbhome1
+db     oracle       DB01             (up)                      /u01/app/oracle/db19_27/dbhome1
+lsnr   oracle       LISTENER         (up)                      /u01/app/oracle/db19_27/dbhome1

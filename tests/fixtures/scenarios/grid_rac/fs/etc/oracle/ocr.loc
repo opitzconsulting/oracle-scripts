@@ -1,0 +1,3 @@
+#Device/file +DATA/cluster/OCRFILE/registry.255.1100000001 getting replaced by device +DATA/cluster/OCRFILE/registry.255.1100000001
+ocrconfig_loc=+DATA/cluster/OCRFILE/registry.255.1100000001
+local_only=false

@@ -1,0 +1,1 @@
+ora_smon_DB01 ORACLE_HOME=/u01/app/oracle/db19_27/dbhome1

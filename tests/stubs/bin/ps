@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake "ps" for the ocenv tests.
+#
+# The process list is read from "ps.txt" of the active scenario. The file
+# contains the output of "ps -eo user,args" (header line optional). All other
+# formats used by ocenv are derived from it. The PID of a process is
+# 1000 + its line number (without header).
+#
+# "ps ewww <pid>" appends the environment from "environ.txt" (optional, one
+# line "<args> <NAME>=<value> ..." per process, matched by the complete args).
+#
+# "ids.txt" (optional, one line "<args> <ruid> <euid> <suid> <rgid> <egid>
+# <sgid>" per process) is the source of "ps -o ruid=,...,sgid= -p <pid>". For
+# a process listed there, "ps ewww" only shows the environment if all its UIDs
+# match the UID of the caller ("id -u") and all its GIDs match the effective
+# GID of the caller (GC_OCENV_TEST_EGID, set by the sg stub, default
+# "id -g"), like the access check of Linux. "id" is the id stub.
+################################################################################
+
+GC_PS_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/ps.txt"
+GC_ENVIRON_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/environ.txt"
+GC_IDS_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/ids.txt"
+
+## Print "USER ARGS" lines without header and empty lines
+function print_processes() {
+	if [[ -f "${GC_PS_FILE}" ]]
+	then
+		gawk 'FNR == 1 && $1 == "USER" { next } NF > 0 { print }' "${GC_PS_FILE}"
+	fi
+}
+
+## Print "<ruid> <euid> <suid> <rgid> <egid> <sgid>" of the process with the
+## given PID from "ids.txt", RC 1 if there is no entry
+function print_process_ids() {
+	local LC_PID="${1}"
+	[[ -f "${GC_IDS_FILE}" ]] || return 1
+	print_processes | gawk -v v_pid="${LC_PID}" -v v_ids_file="${GC_IDS_FILE}" '
+		1000 + NR == v_pid {
+			sub(/^[^ ]+ +/, "");
+			while ((getline v_line < v_ids_file) > 0) {
+				if (index(v_line, $0 " ") == 1) {
+					print substr(v_line, length($0) + 2);
+					v_found = 1;
+					exit;
+				}
+			}
+		}
+		END { exit (v_found ? 0 : 1) }'
+}
+
+case "$*" in
+	"-eo user,args")
+		printf "%-8s %s\n" "USER" "COMMAND"
+		print_processes \
+			| gawk '{ v_user = $1; sub(/^[^ ]+ +/, ""); printf("%-8s %s\n", v_user, $0) }'
+	;;
+	"-eo args")
+		echo "COMMAND"
+		print_processes | gawk '{ sub(/^[^ ]+ +/, ""); print }'
+	;;
+	"-eo pid,args")
+		printf "%7s %s\n" "PID" "COMMAND"
+		print_processes | gawk '{ sub(/^[^ ]+ +/, ""); printf("%7d %s\n", 1000 + NR, $0) }'
+	;;
+	"-o ruid=,euid=,suid=,rgid=,egid=,sgid= -p "[0-9]*)
+		print_process_ids "${4}"
+	;;
+	"ewww "[0-9]*)
+		GV_SHOW_ENVIRONMENT="TRUE"
+		if GV_IDS="$(print_process_ids "${2}")"
+		then
+			read -r GV_RUID GV_EUID GV_SUID GV_RGID GV_EGID GV_SGID <<< "${GV_IDS}"
+			GV_CALLER_UID="$(id -u)"
+			GV_CALLER_EGID="${GC_OCENV_TEST_EGID:-$(id -g)}"
+			if [[ "${GV_RUID}" != "${GV_CALLER_UID}" || "${GV_EUID}" != "${GV_CALLER_UID}" \
+				|| "${GV_SUID}" != "${GV_CALLER_UID}" \
+				|| "${GV_RGID}" != "${GV_CALLER_EGID}" || "${GV_EGID}" != "${GV_CALLER_EGID}" \
+				|| "${GV_SGID}" != "${GV_CALLER_EGID}" ]]
+			then
+				GV_SHOW_ENVIRONMENT="FALSE"
+			fi
+		fi
+		printf "%7s %-8s %-6s %6s %s\n" "PID" "TTY" "STAT" "TIME" "COMMAND"
+		print_processes | gawk -v v_pid="${2}" -v v_environ_file="${GC_ENVIRON_FILE}" \
+			-v v_show_environment="${GV_SHOW_ENVIRONMENT}" '
+			1000 + NR == v_pid {
+				sub(/^[^ ]+ +/, "");
+				v_args = $0;
+				v_environment = "";
+				while (v_show_environment == "TRUE" && (getline v_line < v_environ_file) > 0) {
+					if (index(v_line, v_args " ") == 1) {
+						v_environment = substr(v_line, length(v_args) + 1);
+						break;
+					}
+				}
+				printf("%7d %-8s %-6s %6s %s%s\n", v_pid, "?", "Ss", "0:00", v_args, v_environment);
+				v_found = 1;
+			}
+			END { exit (v_found ? 0 : 1) }'
+	;;
+	"-ef")
+		echo "UID          PID    PPID  C STIME TTY          TIME CMD"
+		print_processes \
+			| gawk '{ v_user = $1; sub(/^[^ ]+ +/, "");
+								printf("%-8s %7d %7d  0 10:00 ?        00:00:00 %s\n", v_user, 1000 + NR, 1, $0) }'
+	;;
+	*)
+		echo "ps (test stub): unsupported arguments: $*" 1>&2
+		exit 1
+	;;
+esac

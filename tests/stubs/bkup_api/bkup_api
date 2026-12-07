@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake OCI bkup_api for the ocenv tests.
+#
+# Logs the call to "bkup_api.log". "list jobs" prints "bkup_api_jobs.txt" of the
+# active scenario, a call with --uuid prints the status of that job.
+################################################################################
+
+echo "bkup_api $*" >> "${GC_OCENV_TEST_LOG_DIR:-/ocenv-test/log}/bkup_api.log"
+
+if [[ "$*" == *"list jobs"* ]]
+then
+	cat "${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/bkup_api_jobs.txt"
+elif [[ "$*" == *"--uuid="* ]]
+then
+	echo "STUB_JOB_STATUS $*"
+fi

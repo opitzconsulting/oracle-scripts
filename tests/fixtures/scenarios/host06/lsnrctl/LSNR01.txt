@@ -1,0 +1,23 @@
+
+LSNRCTL for Linux: Version 11.2.0.4.0 - Production on 27-NOV-2026 20:40:27
+
+Copyright (c) 1991, 2013, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=IPC)(KEY=LSNR01)))
+STATUS of the LISTENER
+------------------------
+Alias                     LSNR01
+Version                   TNSLSNR for Linux: Version 11.2.0.4.0 - Production
+Start Date                26-NOV-2026 07:44:35
+Uptime                    1 days 12 hr. 55 min. 51 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /www/grid/product/11.2.0.4/grid/network/admin/listener.ora
+Listener Log File         /www/grid/product/11.2.0.4/grid/log/diag/tnslsnr/host06/lsnr01/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=LSNR01)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.10.28.80)(PORT=1522)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=10.10.28.86)(PORT=1522)))
+The listener supports no services
+The command completed successfully

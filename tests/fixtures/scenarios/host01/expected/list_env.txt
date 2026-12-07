@@ -1,0 +1,6 @@
+home   oracle       OraHome_OraDB19000_home1                   /u01/app/oracle/product/19.0.0.0/dbhome_1
+home   grid         OraHome_OraGrid190                         /u01/app/19.0.0.0/grid
+asm    grid         +ASM1            (crs,up)                  /u01/app/19.0.0.0/grid
+db     oracle       DB01             (crs,up)                  /u01/app/oracle/product/19.0.0.0/dbhome_1
+lsnr   grid         ASMNET1LSNR_ASM  (up)                      /u01/app/19.0.0.0/grid
+lsnr   grid         LISTENER         (up)                      /u01/app/19.0.0.0/grid

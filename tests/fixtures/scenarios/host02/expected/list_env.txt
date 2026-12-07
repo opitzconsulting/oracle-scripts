@@ -1,0 +1,6 @@
+home   oracle       OraHome_OraDB19Home1                       /u01/app/oracle/product/19c/dbhome_1
+home   oracle       OraHome_OraDB19Home2                       /u01/app/oracle/product/19c/dbhome_2
+db     oracle       DB01             (up)                      /u01/app/oracle/product/19c/dbhome_1
+db     oracle       DB02             (up)                      /u01/app/oracle/product/19c/dbhome_2
+lsnr   oracle       LISTENER_DB01    (up)                      /u01/app/oracle/product/19c/dbhome_1
+lsnr   oracle       LISTENER_DB02    (up)                      /u01/app/oracle/product/19c/dbhome_2

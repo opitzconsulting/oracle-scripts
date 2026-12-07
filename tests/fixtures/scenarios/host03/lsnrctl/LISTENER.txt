@@ -1,0 +1,38 @@
+
+LSNRCTL for Linux: Version 12.2.0.1.0 - Production on 26-NOV-2026 21:43:56
+
+Copyright (c) 1991, 2016, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host03)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 12.2.0.1.0 - Production
+Start Date                12-MAR-2025 16:11:21
+Uptime                    127 days 3 hr. 4 min. 41 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /opt/app/oracle/product/12.2.0/grid/network/admin/listener.ora
+Listener Log File         /opt/app/oracle/diag/tnslsnr/host03/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host03)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC1521)))
+Services Summary...
+Service "+ASM" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_CONFIG_DG" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_DATA_DG" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_DATA_DG_SAN" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "+ASM_FRA_DG" has 1 instance(s).
+  Instance "+ASM", status READY, has 1 handler(s) for this service...
+Service "DB01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01XDB" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+Service "DB01_S01" has 1 instance(s).
+  Instance "DB01", status READY, has 1 handler(s) for this service...
+The command completed successfully

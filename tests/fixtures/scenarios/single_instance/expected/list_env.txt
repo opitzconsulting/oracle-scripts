@@ -1,0 +1,8 @@
+home   oracle       OraHome_agent13c1                          /u01/app/oracle/product/agent13c/agent_13.5.0.0.0
+home   oracle       OraHome_OraDB19Home1                       /u01/app/oracle/product/19.0.0/dbhome_1
+db     oracle       CDB1             (up)                      /u01/app/oracle/product/19.0.0/dbhome_1
+db     oracle       ORCL             (up)                      /u01/app/oracle/product/19.0.0/dbhome_1
+db     oracle       TEST             (oratab,down)             /u01/app/oracle/product/19.0.0/dbhome_1
+agent  oracle       AGENT13C         (oratab)                  /u01/app/oracle/product/agent13c/agent_13.5.0.0.0
+lsnr   oracle       LISTENER         (up)                      /u01/app/oracle/product/19.0.0/dbhome_1
+lsnr   oracle       LISTENER_OLD     (oratab,down)             /u01/app/oracle/product/19.0.0/dbhome_1

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake "id" for the ocenv tests.
+#
+# "id -u", "id -g" and "id -un" are answered from "id.txt" of the active
+# scenario (one line "<uid> <gid> <name>", the user that collected the
+# scenario), if the file exists. All other calls are passed to the real id.
+################################################################################
+
+GC_ID_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/id.txt"
+
+if [[ "${#}" -eq 1 && -f "${GC_ID_FILE}" ]]
+then
+	read -r GV_UID GV_GID GV_NAME < "${GC_ID_FILE}"
+	case "${1}" in
+		-u)
+			echo "${GV_UID}"
+			exit 0
+		;;
+		-g)
+			echo "${GV_GID}"
+			exit 0
+		;;
+		-un)
+			echo "${GV_NAME}"
+			exit 0
+		;;
+	esac
+fi
+exec /usr/bin/id "$@"

@@ -1,0 +1,2 @@
+# path|type|owner|oracle_base
+/opt/oracle/product/12.1.0/dbhome_1|db|oracle|/opt/oracle

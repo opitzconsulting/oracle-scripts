@@ -1,0 +1,32 @@
+
+LSNRCTL for Linux: Version 12.1.0.2.0 - Production on 28-NOV-2026 23:10:40
+
+Copyright (c) 1991, 2014, Oracle.  All rights reserved.
+
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host16.dom01.example.com)(PORT=1521)))
+STATUS of the LISTENER
+------------------------
+Alias                     LISTENER
+Version                   TNSLSNR for Linux: Version 12.1.0.2.0 - Production
+Start Date                28-NOV-2026 21:35:52
+Uptime                    0 days 1 hr. 34 min. 48 sec
+Trace Level               off
+Security                  ON: Local OS Authentication
+SNMP                      OFF
+Listener Parameter File   /home/oracle/app/oracle/product/12.1.0.2/dbhome_12102/network/admin/listener.ora
+Listener Log File         /home/oracle/app/oracle/diag/tnslsnr/host16/listener/alert/log.xml
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=host16.dom01.example.com)(PORT=1521)))
+Services Summary...
+Service "DB01" has 1 instance(s).
+  Instance "UNQ01", status READY, has 1 handler(s) for this service...
+Service "UNQ01" has 2 instance(s).
+  Instance "UNQ01", status UNKNOWN, has 1 handler(s) for this service...
+  Instance "UNQ01", status READY, has 1 handler(s) for this service...
+Service "SVC01" has 1 instance(s).
+  Instance "UNQ01", status READY, has 1 handler(s) for this service...
+Service "SVC02" has 1 instance(s).
+  Instance "UNQ01", status UNKNOWN, has 1 handler(s) for this service...
+Service "SID01" has 1 instance(s).
+  Instance "SID01", status UNKNOWN, has 1 handler(s) for this service...
+The command completed successfully

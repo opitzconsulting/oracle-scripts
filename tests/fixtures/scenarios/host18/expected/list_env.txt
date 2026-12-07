@@ -1,0 +1,8 @@
+home   oracle       OraHome_agent24c1                          /opt/app/oracle/product/ai24/agent/agent_24.1.0.0.0
+home   oracle       OraHome_extoms24c1                         /opt/app/oracle/product/ai24/middleware/ext_oms_home
+home   oracle       OraHome_oms24c1                            /opt/app/oracle/product/ai24/middleware/oms_home
+home   oracle       OraHome_OraDB19Home1                       /opt/app/oracle/product/19.0.0/db_1
+home   oracle       OraHome_OraGI19Home1                       /opt/app/oracle/product/19.0.0/grid
+asm    oracle       +ASM             (crs,up)                  /opt/app/oracle/product/19.0.0/grid
+db     oracle       DB01             (crs,up)                  /opt/app/oracle/product/19.0.0/db_1
+lsnr   oracle       LISTENER         (up)                      /opt/app/oracle/product/19.0.0/grid

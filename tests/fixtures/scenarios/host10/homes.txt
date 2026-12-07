@@ -1,0 +1,3 @@
+# path|type|owner|oracle_base
+/www/grid/product/11.2.0.4/grid|grid|grid|/www/oracle
+/www/oracle/product/11.2.0.4/DB01|db|oracle|/www/oracle

@@ -1,0 +1,7 @@
+USER     COMMAND
+root     /usr/lib/systemd/systemd --switched-root --system --deserialize 17
+oracle   ora_pmon_ORCL
+oracle   ora_smon_ORCL
+oracle   ora_pmon_CDB1
+oracle   ora_smon_CDB1
+oracle   /u01/app/oracle/product/19.0.0/dbhome_1/bin/tnslsnr LISTENER -inherit

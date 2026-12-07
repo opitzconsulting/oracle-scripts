@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+################################################################################
+# Fake crsctl for the ocenv tests.
+#
+# Logs the call to "crsctl.log" and prints "crsctl.txt" of the active scenario,
+# which contains the output of "crsctl stat res -n <node> -p". Like crsctl
+# 11.2.0.4, the parameter "-attr" is rejected with a parse error and RC 1.
+################################################################################
+
+GC_CRSCTL_FILE="${GC_OCENV_TEST_SCENARIO_DIR:-/ocenv-test/scenario}/crsctl.txt"
+
+echo "crsctl $*" >> "${GC_OCENV_TEST_LOG_DIR:-/ocenv-test/log}/crsctl.log"
+
+for GV_ARG in "$@"
+do
+	if [[ "${GV_ARG}" == "-attr" ]]
+	then
+		printf '%s\n' "Parse error:" "  '-attr' is an invalid argument" "" "Brief usage:" \
+			"  crsctl status <resource|type|serverpool|server> [<name>] [options]"
+		exit 1
+	fi
+done
+
+if [[ ! -f "${GC_CRSCTL_FILE}" ]]
+then
+	echo "CRS-4639: Could not contact Oracle High Availability Services"
+	exit 1
+fi
+
+cat "${GC_CRSCTL_FILE}"

@@ -1,0 +1,8 @@
+home   oracle       OraHome_OracleHome1                        /ogg/gg_agent
+home   oracle       OraHome_OraDB12Home1                       /opt/app/oracle/product/12.2.0/db_1
+home   oracle       OraHome_OraGI12Home1                       /opt/app/oracle/product/12.2.0/grid
+home   oracle       OraHome_OraHome1                           /opt/app/oracle/product/12.3.0/gg
+home   oracle       OraHome_OraHome2                           /opt/app/oracle/product/13.5.0/agent13c/agent_13.5.0.0.0
+asm    oracle       +ASM             (crs,up)                  /opt/app/oracle/product/12.2.0/grid
+db     oracle       DB01             (crs,up)                  /opt/app/oracle/product/12.2.0/db_1
+lsnr   oracle       LISTENER         (up)                      /opt/app/oracle/product/12.2.0/grid
