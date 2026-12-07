@@ -1,0 +1,5 @@
+# Excluded from archives built by "git archive" (GitHub release source
+# archives and "Download ZIP")
+tests/          export-ignore
+.github/        export-ignore
+.gitattributes  export-ignore
