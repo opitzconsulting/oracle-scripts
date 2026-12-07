@@ -2566,6 +2566,8 @@ fill_pdb_details_list () {
   then
     while read -r LV_PDB_ELEM
     do
+      ## A CDB without PDBs returns no rows, "<<<" still yields one empty line
+      [[ -z "${LV_PDB_ELEM}" ]] && continue
       GV_PDB_LIST_DETAILS[${#GV_PDB_LIST_DETAILS[@]}]="${LV_PDB_ELEM}"
       GV_PDB_LIST[${#GV_PDB_LIST[@]}]="${LV_PDB_ELEM%%|*}"
     done <<< "$(exec_sql_data "${LV_QUERY}")"
@@ -3405,6 +3407,11 @@ print_sta_finding() {
     }' <<< "${LC_TEXT}")"
 }
 
+## Separator line between the sections of the "sta" output
+print_sta_separator() {
+  echo "============================================================"
+}
+
 ################################################################################
 # Execute all checks of GC_STA_CHECKS for the current instance and print the
 # result. Nothing is printed for ASM instances and instances that are not
@@ -3430,6 +3437,7 @@ run_sta_checks() {
   fi
   if [[ "$(to_upper <<< "${GV_STA_CHECKS_ENABLED}")" == "FALSE" ]]
   then
+    print_sta_separator
     echo "${LC_LABEL}${GV_B_YELLOW}disabled${GV_CCLR} (GV_STA_CHECKS_ENABLED in ~/.ocenvrc)"
     return 0
   fi
@@ -3439,6 +3447,7 @@ run_sta_checks() {
   do
     if [[ "$(get_sta_check_db_key "${LV_ENTRY}")" == "${LV_DB_KEY}" ]]
     then
+      print_sta_separator
       echo "${LC_LABEL}${GV_B_YELLOW}disabled${GV_CCLR} (GV_STA_CHECKS_DISABLED_DBS in ~/.ocenvrc)"
       return 0
     fi
@@ -3507,6 +3516,7 @@ run_sta_checks() {
   then
     LV_SUMMARY="${LV_SUMMARY} (${LV_COUNT_ACCEPTED} manually accepted)"
   fi
+  print_sta_separator
   if [[ "${#LV_LINES[@]}" -eq 0 ]]
   then
     echo "${LC_LABEL}${LV_COLOR}${LV_SUMMARY}${GV_CCLR}"
@@ -3626,7 +3636,7 @@ sta_checks_info() {
 unalias sta 2>/dev/null
 sta() {
   get_sid_info
-  echo "================================="
+  print_sta_separator
   echo "INSTANCE NAME       : ${ORACLE_SID}"
   echo "INSTANCE STATUS     : ${GV_INSTANCE_STATUS}"
   # shellcheck disable=2153
@@ -3653,19 +3663,24 @@ sta() {
       echo "DB ROLE             : ${GV_DB_ROLE}"
       echo "DB FORCE LOGGING    : ${GV_DB_FORCE_LOGGING}"
       echo "DB FLASHBACK ON     : ${GV_DB_FLASHBACK_ON}"
-      echo "DB is CDB           : ${GV_IS_CDB}"
       if [[ "${GV_IS_CDB}" == "YES" ]]
       then
-        echo "PDBs"
-
         fill_pdb_details_list
-
-        print_pdb_listing
+        if [[ "${#GV_PDB_LIST_DETAILS[@]}" -eq 0 ]]
+        then
+          echo "DB is CDB           : ${GV_IS_CDB} (no PDBs created)"
+        else
+          print_sta_separator
+          echo "PDBs"
+          print_pdb_listing
+        fi
+      else
+        echo "DB is CDB           : ${GV_IS_CDB}"
       fi
     fi
   fi
   run_sta_checks
-  echo "================================="
+  print_sta_separator
 }
 generate_alias_for_home() {
   local LV_ORA_HOME_NAME=$1

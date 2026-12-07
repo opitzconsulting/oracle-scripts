@@ -124,9 +124,17 @@ Changlog starts with changes after version 2024-08-23.
 - Remove check for multiple ASM instances in /etc/oratab
 - GV_CUSTOM_LOGIN_SQL: a relative path is relative to GV_SQL_DIR (before:
   relative to the current directory while sourcing)
+- sta: revised output
+  - Separator lines with 60 characters, also before the PDB list and before
+    the results of the checks
+  - The line "DB is CDB" is only shown for non-CDBs, a CDB shows the PDB list
+    (a CDB without PDBs: "DB is CDB : YES (no PDBs created)")
 
 ### Fixes
 
+- CDB without PDBs: GV_PDB_LIST contained one empty entry, so "pdbsql" and
+  "pdbsqlcl" tried to connect to an empty PDB name instead of reporting that
+  there are no PDBs
 - Lower case SIDs and DB_UNIQUE_NAMEs got their alias defined twice and
   registered twice in GV_ALIAS_LIST, now only one alias is created
 - varhelp: GV_ASM_SID was described partly in German

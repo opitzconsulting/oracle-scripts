@@ -11,6 +11,8 @@ load helpers/common
 
 ## Hint of sta on the CHECKS line if there are findings
 GC_STA_INFO_HINT='         (exec "sta_checks_info" for details)'
+## Separator between the sections of the sta output
+GC_STA_SEPARATOR="$(printf '=%.0s' {1..60})"
 
 setup() {
 	setup_ocenv_test
@@ -134,6 +136,10 @@ write_test_file_check() {
 	assert_line "DB UNIQUE NAME      : ORCL"
 	assert_line "DB is CDB           : NO"
 	refute_line "PDBs"
+	## Separators: top, before the checks, bottom
+	assert_line --index 0 "${GC_STA_SEPARATOR}"
+	assert_output --partial "${GC_STA_SEPARATOR}"$'\n'"CHECKS              : "
+	assert_equal "${lines[-1]}" "${GC_STA_SEPARATOR}"
 }
 
 @test "sta: lists the PDBs of a CDB and fills GV_PDB_LIST" {
@@ -141,11 +147,21 @@ write_test_file_check() {
 	assert_success
 	strip_ansi_from_output
 	assert_line --regexp '^COMPATIBLE PARAMETER: 19\.3\.0 +\(exec "compatible_info" for details\)$'
-	assert_line "DB is CDB           : YES"
-	assert_line "PDBs"
+	refute_line --partial "DB is CDB"
+	assert_output --partial "${GC_STA_SEPARATOR}"$'\n'"PDBs"$'\n'
 	assert_line --regexp '^ +PDB1 +READ WRITE +NO +2026-11-21 08:31:00 +YES *$'
 	assert_line --regexp '^ +PDB2 +MOUNTED +NO +YES *$'
 	assert_line "GV_PDB_LIST=PDB1 PDB2"
+}
+
+@test "sta: shows a CDB without PDBs in the line DB is CDB" {
+	: > "${GV_TEST_SCENARIO_DIR}/sql/CDB1.pdbs"
+	ocenv_run notty 'myoraenv CDB1' 'sta' 'echo "PDB_COUNT=${#GV_PDB_LIST[@]}"'
+	assert_success
+	strip_ansi_from_output
+	assert_line "DB is CDB           : YES (no PDBs created)"
+	refute_line "PDBs"
+	assert_line "PDB_COUNT=0"
 }
 
 ## Write ~/.ocenvrc with the script directory and the given lines
