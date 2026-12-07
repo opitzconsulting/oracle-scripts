@@ -3370,7 +3370,7 @@ get_terminal_width() {
 }
 
 ################################################################################
-# Print a finding of the checks: "  <label> <text>". With a width the text is
+# Print a finding of the checks: "   <label> <text>". With a width the text is
 # wrapped at blanks, following lines are indented below the text. Words longer
 # than the line are not split.
 # Parameter 1: width of the output, empty for no wrapping (e.g. in pipes)
@@ -3381,7 +3381,7 @@ print_sta_finding() {
   local LC_WIDTH="${1}"
   local LC_LABEL="${2}"
   local LC_TEXT="${3}"
-  local LV_LINE LV_PREFIX="  ${LC_LABEL} "
+  local LV_LINE LV_PREFIX="   ${LC_LABEL} "
   if [[ -z "${LC_WIDTH}" ]]
   then
     echo "${LV_PREFIX}${LC_TEXT}"
@@ -3390,8 +3390,8 @@ print_sta_finding() {
   while IFS= read -r LV_LINE
   do
     echo "${LV_PREFIX}${LV_LINE}"
-    LV_PREFIX="       "
-  done <<< "$(awk -v v_width="$(( LC_WIDTH - 8 ))" '
+    LV_PREFIX="        "
+  done <<< "$(awk -v v_width="$(( LC_WIDTH - 9 ))" '
     {
       v_line = "";
       v_count = split($0, a_words, " ");

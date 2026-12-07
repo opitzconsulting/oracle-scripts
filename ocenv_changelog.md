@@ -129,6 +129,8 @@ Changlog starts with changes after version 2024-08-23.
     the results of the checks
   - The line "DB is CDB" is only shown for non-CDBs, a CDB shows the PDB list
     (a CDB without PDBs: "DB is CDB : YES (no PDBs created)")
+  - Findings of the checks are indented by 3 blanks like the PDB list (also
+    in "sta_checks_info")
 
 ### Fixes
 

@@ -184,7 +184,7 @@ run_sta_checks_for() {
 @test "sta checks: CRIT if the test file is missing" {
 	run_sta_checks_for ORCL 'printf "FINDING %s\n" "${GV_STA_FINDINGS[@]}"'
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT TEST_FILE: File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist"
+	assert_line "   CRIT TEST_FILE: File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist"
 	assert_line "FINDING CRIT|TEST_FILE|File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist"
 }
 
@@ -192,14 +192,14 @@ run_sta_checks_for() {
 	touch "${GV_TEST_HOME}/test_file_ORCL.txt"
 	run_sta_checks_for ORCL
 	assert_line "CHECKS              : 0 CRIT, 1 WARN${GC_STA_INFO_HINT}"
-	assert_line "  WARN TEST_FILE: File \"${GV_TEST_HOME}/test_file_ORCL.txt\" is empty"
+	assert_line "   WARN TEST_FILE: File \"${GV_TEST_HOME}/test_file_ORCL.txt\" is empty"
 }
 
 @test "sta checks: OK if the test file is not empty" {
 	echo "content" > "${GV_TEST_HOME}/test_file_CDB1_SITE1.txt"
 	run_sta_checks_for CDB1 'echo "FINDINGS=${#GV_STA_FINDINGS[@]}"'
 	assert_line "CHECKS              : OK"
-	refute_line --regexp '^  (OK|WARN|CRIT) '
+	refute_line --regexp '^   (OK|WARN|CRIT) '
 	assert_line "FINDINGS=0"
 }
 
@@ -236,7 +236,7 @@ run_sta_checks_for() {
 	write_ocenvrc 'export GV_STA_CHECKS_ACCEPTED_CDB1_SITE1="OTHER_CHECK test_file"'
 	run_sta_checks_for CDB1 'printf "FINDING %s\n" "${GV_STA_FINDINGS[@]}"'
 	assert_line "CHECKS              : OK (1 manually accepted)${GC_STA_INFO_HINT}"
-	assert_line "  OK   TEST_FILE: File \"${GV_TEST_HOME}/test_file_CDB1_SITE1.txt\" does not exist (manually accepted, CRIT)"
+	assert_line "   OK   TEST_FILE: File \"${GV_TEST_HOME}/test_file_CDB1_SITE1.txt\" does not exist (manually accepted, CRIT)"
 	assert_line --regexp '^FINDING ACCEPTED_CRIT\|TEST_FILE\|'
 	## Acceptance applies to CDB1_SITE1 only
 	run_sta_checks_for ORCL
@@ -249,8 +249,8 @@ run_sta_checks_for() {
 		'sta_check_two() { sta_check_add_finding TWO WARN "second"; sta_check_add_finding THREE CRIT "third"; }' \
 		'GC_STA_CHECKS+=(sta_check_two)' 'sta'
 	assert_line "CHECKS              : 1 CRIT, 1 WARN (1 manually accepted)${GC_STA_INFO_HINT}"
-	assert_line "  WARN TWO: second"
-	assert_line "  CRIT THREE: third"
+	assert_line "   WARN TWO: second"
+	assert_line "   CRIT THREE: third"
 }
 
 @test "sta checks: missing and failing check functions are reported" {
@@ -258,8 +258,8 @@ run_sta_checks_for() {
 		'sta_check_fails() { return 3; }' \
 		'GC_STA_CHECKS=(sta_check_missing sta_check_fails)' 'sta'
 	assert_line "CHECKS              : 0 CRIT, 2 WARN${GC_STA_INFO_HINT}"
-	assert_line '  WARN STA_CHECKS: Check function "sta_check_missing" does not exist'
-	assert_line '  WARN STA_CHECKS: Check function "sta_check_fails" failed (RC=3)'
+	assert_line '   WARN STA_CHECKS: Check function "sta_check_missing" does not exist'
+	assert_line '   WARN STA_CHECKS: Check function "sta_check_fails" failed (RC=3)'
 }
 
 @test "sta checks: not executed for instances that are not running" {
@@ -276,13 +276,13 @@ run_sta_checks_for() {
 		'print_sta_finding "" "OK  " "ID: one two three four five six seven eight nine ten eleven"'
 	assert_success
 	assert_output "$(printf '%s\n' \
-		"  CRIT ID: one two three four five six" \
-		"       seven eight nine ten eleven" \
-		"  WARN short" \
-		"  WARN long" \
-		"       /a/very/long/path/that/does/not/fit/into/one/line" \
-		"       end" \
-		"  OK   ID: one two three four five six seven eight nine ten eleven")"
+		"   CRIT ID: one two three four five six" \
+		"        seven eight nine ten eleven" \
+		"   WARN short" \
+		"   WARN long" \
+		"        /a/very/long/path/that/does/not/fit/into/one/line" \
+		"        end" \
+		"   OK   ID: one two three four five six seven eight nine ten eleven")"
 }
 
 @test "get_terminal_width: COLUMNS, tput or 80, at least 40" {
@@ -310,19 +310,19 @@ run_sta_checks_for() {
 		'sta_check_two_info() { echo "Background of TWO"; }' \
 		'GC_STA_CHECKS+=(sta_check_two)' 'sta >/dev/null' 'sta_checks_info'
 	assert_line "Findings of the checks for DB_UNIQUE_NAME ORCL (instance ORCL)"
-	assert_line "  OK   File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist (manually accepted, CRIT)"
-	assert_line "  WARN second"
-	assert_line "  CRIT fourth"
-	assert_line "  CRIT third"
+	assert_line "   OK   File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist (manually accepted, CRIT)"
+	assert_line "   WARN second"
+	assert_line "   CRIT fourth"
+	assert_line "   CRIT third"
 	assert_line "  Background of TWO"
 	assert_line '  export GV_STA_CHECKS_ACCEPTED_ORCL="OTHER_CHECK test_file TWO THREE"'
 	assert_line '  export GV_STA_CHECKS_DISABLED_DBS="DB1 ORCL"'
 	## Order: checks in order of their first finding, findings grouped per check
-	run grep -E '^(TEST_FILE|TWO|THREE)$|^  (OK|WARN|CRIT) ' \
+	run grep -E '^(TEST_FILE|TWO|THREE)$|^   (OK|WARN|CRIT) ' \
 		<<< "$(sed -n '/^Findings of the checks/,$p' <<< "${output}")"
 	assert_output "$(printf '%s\n' "TEST_FILE" \
-		"  OK   File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist (manually accepted, CRIT)" \
-		"TWO" "  WARN second" "  CRIT fourth" "THREE" "  CRIT third")"
+		"   OK   File \"${GV_TEST_HOME}/test_file_ORCL.txt\" does not exist (manually accepted, CRIT)" \
+		"TWO" "   WARN second" "   CRIT fourth" "THREE" "   CRIT third")"
 }
 
 @test "sta_checks_info: no accept line if all findings are accepted" {
@@ -414,8 +414,8 @@ setup_sql_checks() {
 	run_sta_checks_for ORCL "${GV_STA_TEST_CHECKS}" \
 		'echo "=== sta" >> "${GC_OCENV_TEST_LOG_DIR}/sqlplus.log"' 'sta'
 	assert_line "CHECKS              : 1 CRIT, 1 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT PARAM_A: param_a is FALSE"
-	assert_line "  WARN PDB_VALUES: PDB1=a::b,PDB2=c"
+	assert_line "   CRIT PARAM_A: param_a is FALSE"
+	assert_line "   WARN PDB_VALUES: PDB1=a::b,PDB2=c"
 	run sed -n '/^=== sta$/,$p' "${GV_TEST_LOG_DIR}/sqlplus.log"
 	## get_sid_info and gather_sta_check_data
 	assert_equal "$(grep -c '^=== sqlplus ' <<< "${output}")" "2"
@@ -439,7 +439,7 @@ setup_sql_checks() {
 	echo "ORA-00942: table or view does not exist" >> "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL "${GV_STA_TEST_CHECKS}" 'sta'
 	assert_line "CHECKS              : 1 CRIT, 2 WARN${GC_STA_INFO_HINT}"
-	assert_line "  WARN STA_CHECKS: SQL error in check queries: ORA-00942: table or view does not exist"
+	assert_line "   WARN STA_CHECKS: SQL error in check queries: ORA-00942: table or view does not exist"
 }
 
 @test "sta checks: failing SQL*Plus call is reported, checks run without data" {
@@ -448,8 +448,8 @@ setup_sql_checks() {
 		'eval "orig_$(declare -f exec_sql_data)"' \
 		'exec_sql_data() { if [[ "${1}" == *DATA::* ]]; then echo "ORA-03113: end-of-file on communication channel"; return 1; fi; orig_exec_sql_data "$@"; }' \
 		'sta' 'echo "DATA=${GV_STA_CHECK_DATA}"'
-	assert_line "  WARN STA_CHECKS: SQL queries for checks failed (RC=1): ORA-03113: end-of-file on communication channel"
-	assert_line "  WARN PARAM_A: no data"
+	assert_line "   WARN STA_CHECKS: SQL queries for checks failed (RC=1): ORA-03113: end-of-file on communication channel"
+	assert_line "   WARN PARAM_A: no data"
 	assert_line "DATA="
 }
 
@@ -507,25 +507,25 @@ run_mgmt_pack_check() {
 
 @test "sta check LIC_MGMT_PACK_ACCESS: CRIT on Standard Edition and XE" {
 	run_mgmt_pack_check "${GC_BANNER_SE2_19}" "DIAGNOSTIC+TUNING"
-	assert_line "  CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC+TUNING\", must be \"NONE\" on SE (packs cannot be licensed)"
+	assert_line "   CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC+TUNING\", must be \"NONE\" on SE (packs cannot be licensed)"
 	run_mgmt_pack_check "${GC_BANNER_SE_11}" "diagnostic"
-	assert_line "  CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", must be \"NONE\" on SE (packs cannot be licensed)"
+	assert_line "   CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", must be \"NONE\" on SE (packs cannot be licensed)"
 	run_mgmt_pack_check "${GC_BANNER_FREE_23}" "DIAGNOSTIC"
-	assert_line "  CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", must be \"NONE\" on XE (packs cannot be licensed)"
+	assert_line "   CRIT LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", must be \"NONE\" on XE (packs cannot be licensed)"
 }
 
 @test "sta check LIC_MGMT_PACK_ACCESS: WARN on Enterprise Edition" {
 	run_mgmt_pack_check "${GC_BANNER_EE_19}" "DIAGNOSTIC"
 	assert_line "CHECKS              : 0 CRIT, 1 WARN${GC_STA_INFO_HINT}"
-	assert_line "  WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", usage requires a license for Diagnostics Pack"
+	assert_line "   WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC\", usage requires a license for Diagnostics Pack"
 	run_mgmt_pack_check "${GC_BANNER_EE_EXTREME}" "DIAGNOSTIC+TUNING"
-	assert_line "  WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC+TUNING\", usage requires a license for Diagnostics Pack and Tuning Pack"
+	assert_line "   WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access is \"DIAGNOSTIC+TUNING\", usage requires a license for Diagnostics Pack and Tuning Pack"
 }
 
 @test "sta check LIC_MGMT_PACK_ACCESS: WARN without data, acceptable in .ocenvrc" {
 	printf '%s\n' "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_mgmt_pack_access)' 'sta'
-	assert_line "  WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access or edition could not be determined"
+	assert_line "   WARN LIC_MGMT_PACK_ACCESS: control_management_pack_access or edition could not be determined"
 	write_ocenvrc 'export GV_STA_CHECKS_ACCEPTED_ORCL="LIC_MGMT_PACK_ACCESS"'
 	run_mgmt_pack_check "${GC_BANNER_EE_19}" "DIAGNOSTIC+TUNING"
 	assert_line "CHECKS              : OK (1 manually accepted)${GC_STA_INFO_HINT}"
@@ -557,22 +557,22 @@ GC_GIB=1073741824
 @test "sta check LIC_INMEMORY: CRIT for CELLMEMORY_LEVEL on Exadata" {
 	run_inmemory_check CELLMEMORY_LEVEL 0 3
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line '  CRIT LIC_INMEMORY: inmemory_force is "CELLMEMORY_LEVEL" on Exadata, In-Memory is used in the storage cells (independent of inmemory_size)'
+	assert_line '   CRIT LIC_INMEMORY: inmemory_force is "CELLMEMORY_LEVEL" on Exadata, In-Memory is used in the storage cells (independent of inmemory_size)'
 }
 
 @test "sta check LIC_INMEMORY: CRIT for DEFAULT or CELLMEMORY_LEVEL with inmemory_size" {
 	run_inmemory_check DEFAULT "${GC_GIB}" 0
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT LIC_INMEMORY: inmemory_force is \"DEFAULT\" and inmemory_size is ${GC_GIB} bytes, In-Memory is used in the database"
+	assert_line "   CRIT LIC_INMEMORY: inmemory_force is \"DEFAULT\" and inmemory_size is ${GC_GIB} bytes, In-Memory is used in the database"
 	run_inmemory_check cellmemory_level "${GC_GIB}" 0
-	assert_line "  CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" and inmemory_size is ${GC_GIB} bytes, In-Memory is used in the database"
+	assert_line "   CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" and inmemory_size is ${GC_GIB} bytes, In-Memory is used in the database"
 }
 
 @test "sta check LIC_INMEMORY: two CRIT for CELLMEMORY_LEVEL on Exadata with inmemory_size" {
 	run_inmemory_check CELLMEMORY_LEVEL "${GC_GIB}" 3
 	assert_line "CHECKS              : 2 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line --partial "  CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" on Exadata"
-	assert_line --partial "  CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" and inmemory_size"
+	assert_line --partial "   CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" on Exadata"
+	assert_line --partial "   CRIT LIC_INMEMORY: inmemory_force is \"CELLMEMORY_LEVEL\" and inmemory_size"
 	write_ocenvrc 'export GV_STA_CHECKS_ACCEPTED_ORCL="LIC_INMEMORY"'
 	run_inmemory_check CELLMEMORY_LEVEL "${GC_GIB}" 3
 	assert_line "CHECKS              : OK (2 manually accepted)${GC_STA_INFO_HINT}"
@@ -580,12 +580,12 @@ GC_GIB=1073741824
 
 @test "sta check LIC_INMEMORY: WARN for unknown values and missing data" {
 	run_inmemory_check SOMETHING 0 0
-	assert_line '  WARN LIC_INMEMORY: inmemory_force has the unknown value "SOMETHING"'
+	assert_line '   WARN LIC_INMEMORY: inmemory_force has the unknown value "SOMETHING"'
 	run_inmemory_check DEFAULT "1G" 0
-	assert_line "  WARN LIC_INMEMORY: inmemory_force, inmemory_size or Exadata cells could not be determined"
+	assert_line "   WARN LIC_INMEMORY: inmemory_force, inmemory_size or Exadata cells could not be determined"
 	printf '%s\n' "STADATA::INMEMORY_FORCE::DEFAULT" "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_inmemory)' 'sta'
-	assert_line "  WARN LIC_INMEMORY: inmemory_force, inmemory_size or Exadata cells could not be determined"
+	assert_line "   WARN LIC_INMEMORY: inmemory_force, inmemory_size or Exadata cells could not be determined"
 }
 
 @test "sta check LIC_INMEMORY: queries parameters and storage cells" {
@@ -625,10 +625,10 @@ GC_STS_TASK_DISABLE="DBMS_AUTO_TASK_ADMIN.DISABLE('Auto STS Capture Task', NULL,
 @test "sta check LIC_SQL_TUNING_SETS: CRIT on Standard Edition" {
 	run_sts_check "${GC_BANNER_SE2_19}" 2 0
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT LIC_SQL_TUNING_SETS: 2 SQL Tuning Set(s) exist (DBA_SQLSET), SQL Tuning Sets cannot be licensed on SE"
+	assert_line "   CRIT LIC_SQL_TUNING_SETS: 2 SQL Tuning Set(s) exist (DBA_SQLSET), SQL Tuning Sets cannot be licensed on SE"
 	run_sts_check "${GC_BANNER_SE2_19}" 0 1
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT LIC_SQL_TUNING_SETS: Auto STS Capture Task is enabled, disable it with ${GC_STS_TASK_DISABLE}"
+	assert_line "   CRIT LIC_SQL_TUNING_SETS: Auto STS Capture Task is enabled, disable it with ${GC_STS_TASK_DISABLE}"
 	run_sts_check "${GC_BANNER_SE_11}" 1 NOT_AVAILABLE
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
 	run_sts_check "${GC_BANNER_SE2_19}" 1 1
@@ -640,13 +640,13 @@ GC_STS_TASK_DISABLE="DBMS_AUTO_TASK_ADMIN.DISABLE('Auto STS Capture Task', NULL,
 
 @test "sta check LIC_SQL_TUNING_SETS: WARN for missing data on Standard Edition" {
 	run_sts_check "${GC_BANNER_SE2_19}" "" 0
-	assert_line "  WARN LIC_SQL_TUNING_SETS: SQL Tuning Sets or Auto STS Capture Task could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_SETS: SQL Tuning Sets or Auto STS Capture Task could not be determined"
 	printf '%s\n' "STADATA::DB_BANNER::${GC_BANNER_SE2_19}" "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_sql_tuning_sets)' 'sta'
-	assert_line "  WARN LIC_SQL_TUNING_SETS: SQL Tuning Sets or Auto STS Capture Task could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_SETS: SQL Tuning Sets or Auto STS Capture Task could not be determined"
 	printf '%s\n' "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_sql_tuning_sets)' 'sta'
-	assert_line "  WARN LIC_SQL_TUNING_SETS: Edition could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_SETS: Edition could not be determined"
 }
 
 @test "sta check LIC_SQL_TUNING_SETS: queries CDB_ and DBA_ views in PL/SQL" {
@@ -688,7 +688,7 @@ GC_STA_TASK_DISABLE="DBMS_AUTO_TASK_ADMIN.DISABLE('sql tuning advisor', NULL, NU
 @test "sta check LIC_SQL_TUNING_ADVISOR: CRIT on Standard Edition" {
 	run_sql_tuning_advisor_check "${GC_BANNER_SE2_19}" 3
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor is enabled (3 container(s)), Tuning Pack cannot be licensed on SE, disable it with ${GC_STA_TASK_DISABLE}"
+	assert_line "   CRIT LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor is enabled (3 container(s)), Tuning Pack cannot be licensed on SE, disable it with ${GC_STA_TASK_DISABLE}"
 	run_sql_tuning_advisor_check "${GC_BANNER_SE_11}" 1
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
 	write_ocenvrc 'export GV_STA_CHECKS_ACCEPTED_ORCL="LIC_SQL_TUNING_ADVISOR"'
@@ -698,12 +698,12 @@ GC_STA_TASK_DISABLE="DBMS_AUTO_TASK_ADMIN.DISABLE('sql tuning advisor', NULL, NU
 
 @test "sta check LIC_SQL_TUNING_ADVISOR: WARN for missing data on Standard Edition" {
 	run_sql_tuning_advisor_check "${GC_BANNER_SE2_19}" ""
-	assert_line "  WARN LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor task could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor task could not be determined"
 	run_sql_tuning_advisor_check "${GC_BANNER_SE2_19}" "ENABLED"
-	assert_line "  WARN LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor task could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor task could not be determined"
 	printf '%s\n' "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_sql_tuning_advisor)' 'sta'
-	assert_line "  WARN LIC_SQL_TUNING_ADVISOR: Edition could not be determined"
+	assert_line "   WARN LIC_SQL_TUNING_ADVISOR: Edition could not be determined"
 }
 
 @test "sta check LIC_SQL_TUNING_ADVISOR: queries CDB_ and DBA_ views in PL/SQL" {
@@ -730,7 +730,7 @@ run_adg_check() {
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_active_data_guard)' 'sta'
 }
 
-GC_ADG_FINDING="  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start is TRUE and _query_on_physical is not FALSE, opening a physical standby READ ONLY starts Real-Time Query (Active Data Guard license required)"
+GC_ADG_FINDING="   WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start is TRUE and _query_on_physical is not FALSE, opening a physical standby READ ONLY starts Real-Time Query (Active Data Guard license required)"
 
 ## Real data: 12.1.0.1 Standard Edition with the automatic task enabled
 @test "sta check LIC_SQL_TUNING_ADVISOR: CRIT on scenario host20 (12.1 SE)" {
@@ -740,7 +740,7 @@ GC_ADG_FINDING="  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start is TRUE and _query
 	assert_success
 	strip_ansi_from_output
 	assert_line "CHECKS              : 1 CRIT, 0 WARN${GC_STA_INFO_HINT}"
-	assert_line "  CRIT LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor is enabled (1 container(s)), Tuning Pack cannot be licensed on SE, disable it with ${GC_STA_TASK_DISABLE}"
+	assert_line "   CRIT LIC_SQL_TUNING_ADVISOR: Automatic SQL Tuning Advisor is enabled (1 container(s)), Tuning Pack cannot be licensed on SE, disable it with ${GC_STA_TASK_DISABLE}"
 }
 
 @test "sta check LIC_ACTIVE_DATA_GUARD: OK cases" {
@@ -765,14 +765,14 @@ GC_ADG_FINDING="  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start is TRUE and _query
 
 @test "sta check LIC_ACTIVE_DATA_GUARD: WARN for missing data" {
 	run_adg_check TRUE NOT_AVAILABLE
-	assert_line "  WARN LIC_ACTIVE_DATA_GUARD: _query_on_physical could not be determined (dg_broker_start is TRUE)"
+	assert_line "   WARN LIC_ACTIVE_DATA_GUARD: _query_on_physical could not be determined (dg_broker_start is TRUE)"
 	run_adg_check TRUE
-	assert_line "  WARN LIC_ACTIVE_DATA_GUARD: _query_on_physical could not be determined (dg_broker_start is TRUE)"
+	assert_line "   WARN LIC_ACTIVE_DATA_GUARD: _query_on_physical could not be determined (dg_broker_start is TRUE)"
 	run_adg_check NOT_AVAILABLE FALSE
-	assert_line "  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start could not be determined"
+	assert_line "   WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start could not be determined"
 	printf '%s\n' "x" > "${GV_TEST_SCENARIO_DIR}/sql/ORCL.stadata"
 	run_sta_checks_for ORCL 'GC_STA_CHECKS=(sta_check_lic_active_data_guard)' 'sta'
-	assert_line "  WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start could not be determined"
+	assert_line "   WARN LIC_ACTIVE_DATA_GUARD: dg_broker_start could not be determined"
 }
 
 @test "sta check LIC_ACTIVE_DATA_GUARD: queries v\$parameter and the X\$ tables" {
